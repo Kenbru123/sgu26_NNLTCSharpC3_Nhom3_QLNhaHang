@@ -3,6 +3,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Web.Services
 {
+    // Client HTTP lấy thực đơn và danh mục từ API để phục vụ các màn hình Web.
     public class MonAnApiService : IMonAnApiService
     {
         private readonly HttpClient _httpClient;

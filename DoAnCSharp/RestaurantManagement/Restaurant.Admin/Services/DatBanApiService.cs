@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin.Services;
 
+// Client lấy danh sách đặt bàn và gửi yêu cầu đổi trạng thái cho API.
 public sealed class DatBanApiService
 {
     private readonly HttpClient _httpClient = new()

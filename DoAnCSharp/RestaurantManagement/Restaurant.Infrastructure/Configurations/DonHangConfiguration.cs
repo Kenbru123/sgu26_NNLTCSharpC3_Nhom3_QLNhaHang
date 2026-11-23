@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Cấu hình đơn tại bàn/online và đảm bảo từng loại đơn có thông tin nhận món phù hợp.
 public sealed class DonHangConfiguration : IEntityTypeConfiguration<DonHang>
 {
     public void Configure(EntityTypeBuilder<DonHang> builder)

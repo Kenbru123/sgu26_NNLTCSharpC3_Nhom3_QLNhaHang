@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Ánh xạ bàn ăn và đặt ràng buộc SQL: số chỗ dương, tên bàn duy nhất trong một khu vực.
 public sealed class BanAnConfiguration : IEntityTypeConfiguration<BanAn>
 {
     public void Configure(EntityTypeBuilder<BanAn> builder)

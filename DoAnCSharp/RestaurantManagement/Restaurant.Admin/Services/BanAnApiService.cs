@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin.Services;
 
+// Client CRUD bàn ăn, lọc danh sách và chuyển tiếp lỗi từ API.
 public sealed class BanAnApiService
 {
     private readonly HttpClient _httpClient = new()

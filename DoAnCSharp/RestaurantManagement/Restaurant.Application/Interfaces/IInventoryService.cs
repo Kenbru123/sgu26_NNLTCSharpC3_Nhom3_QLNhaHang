@@ -2,6 +2,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Application.Interfaces;
 
+// Hợp đồng quản lý nguyên liệu, cảnh báo tồn thấp và chứng từ nhập/xuất kho.
 public interface IInventoryService
 {
     Task<IReadOnlyList<NguyenLieuDto>> GetIngredientsAsync(CancellationToken cancellationToken);

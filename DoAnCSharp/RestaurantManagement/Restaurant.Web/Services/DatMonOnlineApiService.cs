@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Web.Services;
 
+// Client tạo đơn online, lấy lịch sử của khách và tra cứu đơn bằng số điện thoại.
 public sealed class OnlineOrderApiService : IOnlineOrderApiService
 {
     private readonly HttpClient _httpClient;

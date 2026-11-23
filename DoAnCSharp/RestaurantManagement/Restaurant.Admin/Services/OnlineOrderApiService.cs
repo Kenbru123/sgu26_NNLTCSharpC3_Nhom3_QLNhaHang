@@ -3,6 +3,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin.Services;
 
+// Client cho quản lý theo dõi đơn online và cập nhật trạng thái xử lý/giao hàng.
 public sealed class OnlineOrderApiService
 {
     private readonly HttpClient _httpClient;

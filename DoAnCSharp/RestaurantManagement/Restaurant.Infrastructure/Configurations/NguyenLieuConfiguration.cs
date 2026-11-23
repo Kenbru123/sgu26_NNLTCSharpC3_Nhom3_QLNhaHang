@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Lưu nguyên liệu với đơn vị tính và mức tồn tối thiểu dùng cho cảnh báo kho.
 public sealed class NguyenLieuConfiguration : IEntityTypeConfiguration<NguyenLieu>
 {
     public void Configure(EntityTypeBuilder<NguyenLieu> builder)

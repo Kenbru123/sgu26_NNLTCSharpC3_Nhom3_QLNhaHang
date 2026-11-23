@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Mỗi món chỉ xuất hiện một lần trong cùng giỏ; số lượng phải luôn lớn hơn 0.
 public sealed class ChiTietGioHangConfiguration : IEntityTypeConfiguration<ChiTietGioHang>
 {
     public void Configure(EntityTypeBuilder<ChiTietGioHang> builder)

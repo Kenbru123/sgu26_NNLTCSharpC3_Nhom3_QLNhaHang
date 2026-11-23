@@ -8,6 +8,7 @@ using Restaurant.Application.Interfaces;
 
 namespace Restaurant.API.Controllers;
 
+// API cho nhân viên và bếp quản lý phiếu gọi món tại bàn, hàng đợi chế biến và thanh toán.
 [ApiController]
 [Authorize(Roles = RestaurantRoles.ManagerOrEmployee)]
 [Route("api/goi-mon")]

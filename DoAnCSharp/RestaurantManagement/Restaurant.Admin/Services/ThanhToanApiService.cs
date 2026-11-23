@@ -5,6 +5,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin.Services;
 
+// Client tra cứu hóa đơn, chốt thanh toán và cập nhật giao hàng.
 public sealed class ThanhToanApiService
 {
     private readonly HttpClient _httpClient;

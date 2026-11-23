@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Cấu hình hồ sơ nhân viên dùng làm chủ thể cho tài khoản và nghiệp vụ tại quầy.
 public sealed class NhanVienConfiguration : IEntityTypeConfiguration<NhanVien>
 {
     public void Configure(EntityTypeBuilder<NhanVien> builder)

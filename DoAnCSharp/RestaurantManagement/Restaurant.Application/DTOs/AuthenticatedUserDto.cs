@@ -1,6 +1,6 @@
 namespace Restaurant.Application.DTOs;
 
-/// <summary>Identity and role details for an authenticated employee account.</summary>
+// Danh tính tối thiểu của nhân viên đã xác thực để API tạo token và kiểm tra quyền.
 public sealed record AuthenticatedUserDto(
     int MaTaiKhoan,
     string TenDangNhap,

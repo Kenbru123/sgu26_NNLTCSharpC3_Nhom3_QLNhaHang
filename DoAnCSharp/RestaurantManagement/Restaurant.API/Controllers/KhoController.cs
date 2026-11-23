@@ -7,6 +7,7 @@ using Restaurant.Application.Interfaces;
 
 namespace Restaurant.API.Controllers;
 
+// API quản lý nguyên liệu và luồng lập/xác nhận phiếu nhập xuất kho.
 [ApiController]
 [Authorize(Roles = RestaurantRoles.ManagerOrEmployee)]
 [Route("api/kho")]

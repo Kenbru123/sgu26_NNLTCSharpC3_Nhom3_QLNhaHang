@@ -5,6 +5,7 @@ using Restaurant.Infrastructure.Services;
 
 namespace Restaurant.Infrastructure.Data;
 
+// Tạo tài khoản quản trị ban đầu theo cấu hình; không chạy nếu AdminSeed chưa bật.
 public static class DbInitializer
 {
     public static async Task SeedAdminAsync(

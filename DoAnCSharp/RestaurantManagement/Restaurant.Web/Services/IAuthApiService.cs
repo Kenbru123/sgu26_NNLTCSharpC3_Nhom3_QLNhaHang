@@ -2,6 +2,7 @@ using Restaurant.Application.DTOs.Auth;
 
 namespace Restaurant.Web.Services;
 
+// Hợp đồng gọi các thao tác xác thực khách hàng từ giao diện Web.
 public interface IAuthApiService
 {
     // Gọi API đăng nhập và nhận JWT.

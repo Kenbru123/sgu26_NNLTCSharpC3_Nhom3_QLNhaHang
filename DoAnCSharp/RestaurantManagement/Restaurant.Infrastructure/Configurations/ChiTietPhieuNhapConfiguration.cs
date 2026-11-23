@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Cấu hình dòng nhập kho, kiểu số thập phân và các khóa ngoại tới phiếu/nguyên liệu.
 public sealed class ChiTietPhieuNhapConfiguration : IEntityTypeConfiguration<ChiTietPhieuNhap>
 {
     public void Configure(EntityTypeBuilder<ChiTietPhieuNhap> builder)

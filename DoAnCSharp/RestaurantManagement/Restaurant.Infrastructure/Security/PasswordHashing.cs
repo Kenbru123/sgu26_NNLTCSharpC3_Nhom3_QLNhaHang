@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 
 namespace Restaurant.Infrastructure.Security;
 
+// Băm mật khẩu bằng PBKDF2-SHA256 với salt ngẫu nhiên; không lưu mật khẩu gốc.
 public static class PasswordHashing
 {
     private const int Iterations = 310_000;
@@ -24,6 +25,7 @@ public static class PasswordHashing
 
     public static bool Verify(string password, string encodedHash)
     {
+        // Đọc định dạng hash đã lưu và từ chối dữ liệu sai cấu trúc trước khi so sánh.
         var parts = encodedHash.Split('$');
         if (parts.Length != 4 ||
             parts[0] != Prefix ||
@@ -43,6 +45,7 @@ public static class PasswordHashing
             iterations,
             HashAlgorithmName.SHA256,
             expectedHash.Length);
+        // So sánh thời gian cố định để hạn chế rò rỉ thông tin qua thời gian xử lý.
         return CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
     }
 

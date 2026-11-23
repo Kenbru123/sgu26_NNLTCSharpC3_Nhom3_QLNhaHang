@@ -6,6 +6,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.Infrastructure.Services;
 
+// Quản lý nguyên liệu, phiếu nhập/xuất và tính tồn kho từ các giao dịch kho.
 public sealed class InventoryService : IInventoryService
 {
     private readonly RestaurantDbContext _context;

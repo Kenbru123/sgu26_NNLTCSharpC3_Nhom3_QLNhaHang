@@ -3,6 +3,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Web.Models;
 
+// Gộp dữ liệu form đặt bàn và danh sách lịch sử để render cùng một trang.
 public sealed class DatBanViewModel
 {
     [Display(Name = "Thời gian đến")]

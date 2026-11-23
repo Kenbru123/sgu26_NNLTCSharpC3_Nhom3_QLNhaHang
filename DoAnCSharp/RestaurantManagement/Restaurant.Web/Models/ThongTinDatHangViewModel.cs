@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.Web.Models;
 
+// Thông tin người nhận và hình thức nhận món khi xác nhận checkout.
 public sealed class CheckoutViewModel
 {
     [Required]

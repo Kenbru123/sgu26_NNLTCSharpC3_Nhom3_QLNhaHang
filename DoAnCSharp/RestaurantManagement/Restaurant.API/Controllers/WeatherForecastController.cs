@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Restaurant.API.Controllers
 {
+    // Endpoint mẫu được sinh từ template ASP.NET Core, không thuộc nghiệp vụ nhà hàng.
     [ApiController]
     [Route("[controller]")]
     public class WeatherForecastController : ControllerBase

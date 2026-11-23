@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.Web.Models;
 
+// Dữ liệu form hồ sơ khách hàng và đổi mật khẩu; validation chạy phía Web.
 public sealed class CustomerProfileViewModel
 {
     public int CustomerId { get; set; }

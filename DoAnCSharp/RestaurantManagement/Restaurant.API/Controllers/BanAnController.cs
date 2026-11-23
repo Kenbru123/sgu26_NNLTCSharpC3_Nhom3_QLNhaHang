@@ -7,6 +7,7 @@ using Restaurant.API.Authentication;
 
 namespace Restaurant.API.Controllers;
 
+// API quản lý bàn; thao tác tạo/sửa/xóa cần vai trò quản lý.
 [ApiController]
 [Authorize(Roles = RestaurantRoles.ManagerOrEmployee)]
 [Route("api/ban-an")]

@@ -8,6 +8,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.Infrastructure.Services;
 
+// Quản lý khu vực bàn; kiểm tra trùng tên và không xóa khu vực còn bàn trực thuộc.
 public sealed class KhuVucService : IKhuVucService
 {
     private readonly RestaurantDbContext _context;

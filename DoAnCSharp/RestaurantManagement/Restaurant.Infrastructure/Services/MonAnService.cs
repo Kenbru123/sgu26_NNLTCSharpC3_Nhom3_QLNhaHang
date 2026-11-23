@@ -8,6 +8,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.Infrastructure.Services
 {
+    // Truy vấn danh sách món dạng chỉ đọc cho các chức năng sử dụng IMonAnService.
     public class MonAnService : IMonAnService
     {
         private readonly RestaurantDbContext _context;

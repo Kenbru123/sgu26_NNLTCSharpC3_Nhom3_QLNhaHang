@@ -1,5 +1,6 @@
 namespace Restaurant.Application.DTOs.Account;
 
+// Dữ liệu tài khoản nhân viên trả về cho giao diện quản trị; không chứa mật khẩu.
 public sealed class EmployeeAccountResponse
 {
     public int AccountId { get; init; }

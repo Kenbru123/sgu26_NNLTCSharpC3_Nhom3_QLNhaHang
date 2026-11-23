@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs.Auth;
 
 namespace Restaurant.Web.Services;
 
+// Client HTTP gọi các endpoint đăng ký/đăng nhập khách hàng của API.
 public sealed class AuthApiService : IAuthApiService
 {
     private readonly HttpClient _httpClient;

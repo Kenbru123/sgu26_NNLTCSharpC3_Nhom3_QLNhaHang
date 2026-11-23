@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Dùng khóa ghép món-nguyên liệu để mỗi cặp chỉ có một định lượng công thức.
 public sealed class CongThucMonConfiguration : IEntityTypeConfiguration<CongThucMon>
 {
     public void Configure(EntityTypeBuilder<CongThucMon> builder)

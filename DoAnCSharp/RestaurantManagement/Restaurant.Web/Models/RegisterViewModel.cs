@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.Web.Models;
 
+// Dữ liệu form đăng ký và các kiểm tra hợp lệ trước khi gọi API.
 public sealed class RegisterViewModel
 {
     [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập.")]

@@ -1,6 +1,6 @@
 namespace Restaurant.Application.DTOs;
 
-/// <summary>Bearer token and employee identity returned after a successful login.</summary>
+// JWT và thông tin nhân viên trả về cho desktop sau khi đăng nhập thành công.
 public sealed record LoginResponseDto(
     string AccessToken,
     DateTimeOffset ExpiresAt,

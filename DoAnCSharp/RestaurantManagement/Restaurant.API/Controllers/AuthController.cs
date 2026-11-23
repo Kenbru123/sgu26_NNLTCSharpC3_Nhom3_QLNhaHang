@@ -25,6 +25,7 @@ using EmployeeLoginResponse =
 
 namespace Restaurant.API.Controllers;
 
+// Endpoint xác thực cho khách hàng Web và nhân viên Desktop; đăng nhập trả JWT cho client.
 [ApiController]
 [Route("api/auth")]
 public sealed class AuthController : ControllerBase

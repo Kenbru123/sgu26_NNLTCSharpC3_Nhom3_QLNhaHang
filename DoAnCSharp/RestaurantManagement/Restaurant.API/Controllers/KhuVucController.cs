@@ -7,6 +7,7 @@ using Restaurant.Application.Interfaces;
 
 namespace Restaurant.API.Controllers;
 
+// API quản lý khu vực bàn; chỉ quản lý mới được tạo, sửa hoặc xóa khu vực.
 [ApiController]
 [Authorize(Roles = RestaurantRoles.ManagerOrEmployee)]
 [Route("api/khu-vuc")]

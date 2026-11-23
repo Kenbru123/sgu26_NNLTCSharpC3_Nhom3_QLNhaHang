@@ -6,6 +6,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Data
 {
+    // Cầu nối EF Core giữa entity trong Domain và các bảng của SQL Server.
     public class RestaurantDbContext : DbContext
     {
         public RestaurantDbContext(
@@ -48,6 +49,7 @@ namespace Restaurant.Infrastructure.Data
         public DbSet<ChiTietPhieuXuat> ChiTietPhieuXuats
             => Set<ChiTietPhieuXuat>();
 
+        // Tự động nạp mọi IEntityTypeConfiguration trong project Infrastructure.
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

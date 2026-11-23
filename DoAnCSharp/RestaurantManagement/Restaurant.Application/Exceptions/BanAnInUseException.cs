@@ -1,5 +1,6 @@
 namespace Restaurant.Application.Exceptions;
 
+// Báo hiệu bàn đang có đơn hoặc lượt đặt còn hiệu lực nên không thể xóa/vô hiệu hóa.
 public sealed class BanAnInUseException : Exception
 {
     public BanAnInUseException()

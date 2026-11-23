@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Cấu hình dòng xuất kho và đảm bảo số lượng xuất là số dương.
 public sealed class ChiTietPhieuXuatConfiguration : IEntityTypeConfiguration<ChiTietPhieuXuat>
 {
     public void Configure(EntityTypeBuilder<ChiTietPhieuXuat> builder)

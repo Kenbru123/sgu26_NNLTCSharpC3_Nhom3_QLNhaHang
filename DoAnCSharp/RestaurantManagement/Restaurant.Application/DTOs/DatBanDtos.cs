@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.Application.DTOs;
 
+// Dữ liệu khách gửi lên khi tạo yêu cầu đặt bàn.
 public sealed record CreateDatBanRequest
 {
     [Required]
@@ -14,6 +15,7 @@ public sealed record CreateDatBanRequest
     public string? GhiChu { get; init; }
 }
 
+// Thông tin lịch sử đặt bàn dành cho chính khách hàng tạo yêu cầu.
 public sealed record DatBanResponse(
     int MaDatBan,
     string? TenBan,
@@ -25,6 +27,7 @@ public sealed record DatBanResponse(
     string TrangThai,
     string? GhiChu);
 
+// Bản chi tiết dành cho nhân viên quản lý và xác nhận các yêu cầu đặt bàn.
 public sealed record DatBanManagementResponse(
     int MaDatBan,
     string HoTenKhachHang,
@@ -38,6 +41,7 @@ public sealed record DatBanManagementResponse(
     string TrangThai,
     string? GhiChu);
 
+// Request thay đổi trạng thái đặt bàn sau khi nhân viên xử lý.
 public sealed record UpdateDatBanStatusRequest
 {
     [Required]

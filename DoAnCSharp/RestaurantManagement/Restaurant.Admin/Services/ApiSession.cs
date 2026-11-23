@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 
 namespace Restaurant.Admin.Services;
 
+// Giữ JWT và vai trò trong phiên Desktop; gắn Bearer token cho mọi API client.
 public static class ApiSession
 {
     public const string ManagerRole = "QuanLy";

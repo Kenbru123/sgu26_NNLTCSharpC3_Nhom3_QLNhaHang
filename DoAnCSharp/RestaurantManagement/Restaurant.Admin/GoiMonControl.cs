@@ -3,6 +3,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin;
 
+// Màn hình lập phiếu tại bàn, thêm món, cập nhật chế biến và thanh toán.
 public sealed class GoiMonControl : UserControl
 {
     private readonly GoiMonApiService _apiService = new();

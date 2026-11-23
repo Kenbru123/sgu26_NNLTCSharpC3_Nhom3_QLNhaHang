@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Yêu cầu đặt bàn của khách; bàn có thể chưa được gán cho tới khi nhân viên xác nhận.
     public class DatBan
     {
         public int MaDatBan { get; set; }

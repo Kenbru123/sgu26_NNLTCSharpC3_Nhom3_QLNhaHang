@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Phiếu ghi nhận xuất nguyên liệu, có thể liên quan tới chế biến đơn hàng hoặc xuất thủ công.
     public class PhieuXuatKho
     {
         public int MaPhieuXuat { get; set; }

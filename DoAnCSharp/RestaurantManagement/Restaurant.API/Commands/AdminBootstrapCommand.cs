@@ -5,6 +5,7 @@ using Restaurant.Infrastructure.Security;
 
 namespace Restaurant.API.Commands;
 
+// Lệnh console khởi tạo quản lý đầu tiên; chỉ chạy khi chưa có tài khoản nào.
 public static class AdminBootstrapCommand
 {
     public static async Task RunAsync()

@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Ánh xạ dòng đơn và giới hạn số lượng, giá, trạng thái chế biến ngay tại database.
 public sealed class ChiTietDonHangConfiguration : IEntityTypeConfiguration<ChiTietDonHang>
 {
     public void Configure(EntityTypeBuilder<ChiTietDonHang> builder)

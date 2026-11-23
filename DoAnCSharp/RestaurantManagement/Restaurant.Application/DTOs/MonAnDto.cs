@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 namespace Restaurant.Application.DTOs
 {
+    // Dữ liệu món ăn ghép thêm tên danh mục để Web/Desktop không phải truy vấn entity trực tiếp.
     public class MonAnDto
     {
         public int MaMon { get; set; }

@@ -6,6 +6,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.Infrastructure.Services;
 
+// Quản lý tài khoản nhân viên, vai trò và trạng thái đăng nhập.
 public sealed class AccountService : IAccountService
 {
     private readonly RestaurantDbContext _dbContext;

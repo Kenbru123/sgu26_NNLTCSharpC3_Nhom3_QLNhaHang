@@ -2,6 +2,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Web.Models;
 
+// View model tính thành tiền từng dòng và tổng giỏ từ giá món, số lượng.
 public sealed record CartLineViewModel(
     int FoodId,
     int Quantity,

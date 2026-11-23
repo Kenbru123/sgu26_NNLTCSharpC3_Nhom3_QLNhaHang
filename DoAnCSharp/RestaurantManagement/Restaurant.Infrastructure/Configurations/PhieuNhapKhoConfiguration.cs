@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Giới hạn các trạng thái hợp lệ của phiếu nhập và liên kết phiếu với nhân viên lập.
 public sealed class PhieuNhapKhoConfiguration : IEntityTypeConfiguration<PhieuNhapKho>
 {
     public void Configure(EntityTypeBuilder<PhieuNhapKho> builder)

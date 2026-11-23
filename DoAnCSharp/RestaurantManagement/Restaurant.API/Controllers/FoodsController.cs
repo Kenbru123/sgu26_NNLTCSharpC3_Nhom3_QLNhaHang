@@ -5,6 +5,7 @@ using Restaurant.Application.Interfaces;
 
 namespace Restaurant.API.Controllers;
 
+// Cung cấp thực đơn công khai và các endpoint quản lý món/danh mục có phân quyền.
 [ApiController]
 [Route("api/foods")]
 public sealed class FoodsController : ControllerBase

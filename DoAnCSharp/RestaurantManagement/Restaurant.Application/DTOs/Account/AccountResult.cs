@@ -1,5 +1,6 @@
 namespace Restaurant.Application.DTOs.Account;
 
+// Kết quả chung của thao tác tài khoản, giúp API trả trạng thái và lỗi có cấu trúc.
 public sealed class AccountResult
 {
     public bool Succeeded { get; init; }

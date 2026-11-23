@@ -7,6 +7,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.Infrastructure.Services;
 
+// Tạo và quản lý đơn online gồm giao hàng tận nơi hoặc khách tự nhận tại quầy.
 public sealed class OnlineOrderService : IOnlineOrderService
 {
     private readonly RestaurantDbContext _context;

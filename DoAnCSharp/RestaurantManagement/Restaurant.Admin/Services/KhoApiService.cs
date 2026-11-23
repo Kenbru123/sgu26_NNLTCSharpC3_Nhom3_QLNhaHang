@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin.Services;
 
+// Client đọc tồn kho, lập phiếu nhập/xuất và cập nhật trạng thái phiếu.
 public sealed class KhoApiService
 {
     private readonly HttpClient _httpClient;

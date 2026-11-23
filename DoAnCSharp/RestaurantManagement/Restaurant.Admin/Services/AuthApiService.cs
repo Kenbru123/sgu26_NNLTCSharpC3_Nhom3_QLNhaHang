@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin.Services;
 
+// Client xác thực nhân viên Desktop và đọc JWT do API trả về.
 public sealed class AuthApiService
 {
     private readonly HttpClient _httpClient = new()

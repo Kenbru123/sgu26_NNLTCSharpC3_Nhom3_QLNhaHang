@@ -2,6 +2,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Application.Interfaces;
 
+// Định nghĩa truy vấn và thay đổi bàn ăn; service triển khai kiểm tra trạng thái sử dụng.
 public interface IBanAnService
 {
     Task<IReadOnlyList<BanAnDto>> GetAllAsync(
@@ -31,6 +32,7 @@ public interface IBanAnService
         CancellationToken cancellationToken);
 }
 
+// Kết quả xóa bàn giúp API phân biệt không tìm thấy bàn và bàn đang được sử dụng.
 public enum BanAnDeleteResult
 {
     Deleted,

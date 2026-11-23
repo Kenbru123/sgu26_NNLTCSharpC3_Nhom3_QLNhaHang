@@ -3,6 +3,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin;
 
+// Tổng hợp số liệu vận hành, đơn chờ và đặt bàn để quản lý theo dõi nhanh.
 public sealed class DashboardControl : UserControl
 {
     private readonly OnlineOrderApiService _onlineOrderApiService = new();
@@ -34,6 +35,7 @@ public sealed class DashboardControl : UserControl
 
     public async Task LoadAsync()
     {
+        // Gọi các API độc lập đồng thời để cập nhật dashboard trong một lượt.
         if (_loading)
         {
             return;

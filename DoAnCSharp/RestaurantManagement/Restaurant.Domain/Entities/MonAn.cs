@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Món trên thực đơn, gồm giá bán, trạng thái kinh doanh và danh mục thuộc về.
     public class MonAn
     {
         public int MaMon { get; set; }

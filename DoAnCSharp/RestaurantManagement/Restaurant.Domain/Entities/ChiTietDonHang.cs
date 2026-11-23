@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Lưu từng món trong đơn, gồm giá tại lúc đặt và trạng thái chế biến để bếp cập nhật.
     public class ChiTietDonHang
     {
         public int MaChiTietDonHang { get; set; }

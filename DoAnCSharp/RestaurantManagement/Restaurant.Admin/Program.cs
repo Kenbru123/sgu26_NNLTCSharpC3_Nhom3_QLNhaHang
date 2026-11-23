@@ -2,6 +2,7 @@ using Restaurant.Admin.Services;
 
 namespace Restaurant.Admin
 {
+    // Điểm vào ứng dụng WinForms; sau đăng xuất sẽ quay lại màn hình đăng nhập.
     internal static class Program
     {
         /// <summary>

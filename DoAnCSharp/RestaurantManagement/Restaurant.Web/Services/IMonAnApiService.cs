@@ -2,6 +2,7 @@
 
 namespace Restaurant.Web.Services
 {
+    // Hợp đồng truy vấn thực đơn và danh mục từ Restaurant.API.
     public interface IMonAnApiService
     {
         Task<List<MonAnDto>> GetAllAsync(

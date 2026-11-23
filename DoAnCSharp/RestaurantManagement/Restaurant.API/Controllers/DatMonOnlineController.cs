@@ -5,6 +5,7 @@ using Restaurant.Application.Interfaces;
 
 namespace Restaurant.API.Controllers;
 
+// API nhận đơn online công khai và cung cấp tra cứu/điều phối đơn cho khách, quản lý.
 [ApiController]
 [Route("api/orders/online")]
 public sealed class OnlineOrdersController : ControllerBase

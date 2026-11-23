@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Hồ sơ nhân viên được liên kết với tài khoản và các thao tác nghiệp vụ.
     public class NhanVien
     {
         public int MaNhanVien { get; set; }

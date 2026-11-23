@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Đơn tại bàn hoặc đơn online; các thông tin người nhận chỉ cần cho đơn giao/nhận online.
     public class DonHang
     {
         public int MaDonHang { get; set; }

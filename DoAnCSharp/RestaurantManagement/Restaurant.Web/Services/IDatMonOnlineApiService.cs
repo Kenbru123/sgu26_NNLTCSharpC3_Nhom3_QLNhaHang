@@ -2,6 +2,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Web.Services;
 
+// Hợp đồng tạo đơn online, xem lịch sử đăng nhập và tra cứu đơn khách.
 public interface IOnlineOrderApiService
 {
     Task<OnlineOrderResponse> CreateAsync(

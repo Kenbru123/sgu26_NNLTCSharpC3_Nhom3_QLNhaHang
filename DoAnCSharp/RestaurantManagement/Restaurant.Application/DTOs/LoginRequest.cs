@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.Application.DTOs;
 
-/// <summary>Credentials submitted to sign in to the restaurant management API.</summary>
+// Thông tin đăng nhập nhân viên được API kiểm tra trước khi cấp JWT.
 public sealed record LoginRequest
 {
     /// <summary>Account username.</summary>

@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Phân biệt xuất do chế biến với xuất thủ công và áp ràng buộc nguồn xuất tương ứng.
 public sealed class PhieuXuatKhoConfiguration : IEntityTypeConfiguration<PhieuXuatKho>
 {
     public void Configure(EntityTypeBuilder<PhieuXuatKho> builder)

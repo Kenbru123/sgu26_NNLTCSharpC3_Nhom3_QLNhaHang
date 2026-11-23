@@ -8,6 +8,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.Infrastructure.Services;
 
+// Quản lý bàn ăn; ngăn xóa, chuyển khu vực hoặc ngừng hoạt động khi bàn đang được sử dụng.
 public sealed class BanAnService : IBanAnService
 {
     private readonly RestaurantDbContext _context;

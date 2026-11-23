@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs.Account;
 
 namespace Restaurant.Admin.Services;
 
+// Client quản lý danh sách và tạo tài khoản nhân viên qua API.
 public sealed class AccountApiService
 {
     private readonly HttpClient _httpClient;

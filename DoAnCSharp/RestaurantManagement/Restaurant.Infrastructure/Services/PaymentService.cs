@@ -6,6 +6,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.Infrastructure.Services;
 
+// Lập/cập nhật hóa đơn, chốt số tiền thanh toán và theo dõi giao hàng.
 public sealed class PaymentService : IPaymentService
 {
     private readonly RestaurantDbContext _context;
@@ -87,6 +88,7 @@ public sealed class PaymentService : IPaymentService
             throw new InvalidOperationException("Không thể thanh toán đơn chưa có món.");
         }
 
+        // Tính tiền hàng từ các dòng chi tiết trong database, không nhận tổng tiền từ client.
         var subtotal = await _context.ChiTietDonHangs
             .Where(item => item.MaDonHang == orderId)
             .SumAsync(
@@ -128,6 +130,7 @@ public sealed class PaymentService : IPaymentService
         invoice.PhuongThucThanhToan = paymentMethod;
         invoice.TrangThaiThanhToan = "DaThanhToan";
 
+        // Đồng bộ trạng thái đơn sau thanh toán; đơn giao hàng bắt đầu ở trạng thái chờ lấy.
         order.TrangThaiDon = "DaThanhToan";
         if (order.LoaiDon == "OnlineGiaoHang" &&
             string.IsNullOrWhiteSpace(order.TrangThaiGiao))

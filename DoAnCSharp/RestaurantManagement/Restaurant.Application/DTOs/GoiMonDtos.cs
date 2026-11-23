@@ -1,5 +1,6 @@
 namespace Restaurant.Application.DTOs;
 
+// DTO và request phục vụ quy trình gọi món tại bàn, cập nhật bếp và thanh toán tại quầy.
 public sealed record GoiMonBanDto(
     int MaBan,
     string TenKhuVuc,

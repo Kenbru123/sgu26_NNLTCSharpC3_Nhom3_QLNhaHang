@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Web.Services;
 
+// Client gọi API đặt bàn và chuyển lỗi HTTP thành thông báo dễ hiển thị.
 public sealed class DatBanApiService : IDatBanApiService
 {
     private readonly HttpClient _httpClient;

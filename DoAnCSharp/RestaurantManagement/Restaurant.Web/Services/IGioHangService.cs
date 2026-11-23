@@ -1,5 +1,6 @@
 namespace Restaurant.Web.Services;
 
+// Hợp đồng thao tác giỏ hàng lưu theo phiên Web.
 public sealed record CartItem(int MaMon, int SoLuong);
 
 public interface ICartService

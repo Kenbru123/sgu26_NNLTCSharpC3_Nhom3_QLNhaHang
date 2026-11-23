@@ -11,6 +11,7 @@ using Restaurant.Web.Services;
 
 namespace Restaurant.Web.Controllers;
 
+// Điều phối đăng ký/đăng nhập Web, hồ sơ khách và cookie xác thực.
 public sealed class AccountController : Controller
 {
     private readonly IAuthApiService _authApiService;

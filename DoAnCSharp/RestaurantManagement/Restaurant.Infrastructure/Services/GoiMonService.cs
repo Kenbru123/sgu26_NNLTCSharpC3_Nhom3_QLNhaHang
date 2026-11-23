@@ -7,6 +7,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.Infrastructure.Services;
 
+// Phục vụ nhân viên nhận món tại bàn, bếp theo dõi chế biến và cập nhật trạng thái.
 public sealed class GoiMonService : IGoiMonService
 {
     private readonly RestaurantDbContext _context;

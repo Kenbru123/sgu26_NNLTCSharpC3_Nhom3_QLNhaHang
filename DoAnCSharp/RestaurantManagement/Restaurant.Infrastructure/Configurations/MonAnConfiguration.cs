@@ -7,6 +7,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations
 {
+    // Ánh xạ món ăn và giữ danh mục liên quan; không xóa danh mục khi còn món tham chiếu.
     public class MonAnConfiguration
         : IEntityTypeConfiguration<MonAn>
     {

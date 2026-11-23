@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Hóa đơn của đơn hàng, lưu các khoản tiền, phương thức và trạng thái thanh toán.
     public class HoaDon
     {
         public int MaHoaDon { get; set; }

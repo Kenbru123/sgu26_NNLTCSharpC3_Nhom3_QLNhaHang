@@ -5,6 +5,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin.Services;
 
+// Client các nghiệp vụ gọi món tại bàn và hàng đợi chế biến.
 public sealed class GoiMonApiService
 {
     private readonly HttpClient _httpClient;

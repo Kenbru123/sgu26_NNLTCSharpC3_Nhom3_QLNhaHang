@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.Application.DTOs;
 
+// Thông tin hồ sơ khách hàng trả về cho website sau khi API xác thực quyền sở hữu.
 public sealed record CustomerProfileResponse(
     int CustomerId,
     string UserName,
@@ -9,6 +10,7 @@ public sealed record CustomerProfileResponse(
     string SDT,
     string? Email);
 
+// Dữ liệu khách hàng được phép chỉnh sửa; DataAnnotations được API kiểm tra tự động.
 public sealed record UpdateCustomerProfileRequest
 {
     [Required, StringLength(100)]
@@ -21,6 +23,7 @@ public sealed record UpdateCustomerProfileRequest
     public string? Email { get; init; }
 }
 
+// Request đổi mật khẩu yêu cầu xác minh mật khẩu hiện tại trước khi cập nhật.
 public sealed record ChangeCustomerPasswordRequest
 {
     [Required]
@@ -30,4 +33,5 @@ public sealed record ChangeCustomerPasswordRequest
     public required string MatKhauMoi { get; init; }
 }
 
+// Kết quả rút gọn cho các thao tác hồ sơ và mật khẩu khách hàng.
 public sealed record AccountOperationResult(bool Succeeded, string? Error = null);

@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Nhóm các món trên thực đơn; một danh mục có thể chứa nhiều món ăn.
     public class DanhMucMon
     {
         public int MaDanhMuc { get; set; }

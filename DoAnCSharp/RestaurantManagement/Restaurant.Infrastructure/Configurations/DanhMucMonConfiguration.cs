@@ -7,6 +7,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations
 {
+    // Cấu hình danh mục thực đơn, bao gồm khóa chính, độ dài và trạng thái mặc định.
     public class DanhMucMonConfiguration
         : IEntityTypeConfiguration<DanhMucMon>
     {

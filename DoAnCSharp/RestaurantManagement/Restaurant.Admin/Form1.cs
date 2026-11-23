@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs.Account;
 
 namespace Restaurant.Admin
 {
+    // Form chính gom các tab quản lý và điều phối dữ liệu tới Restaurant.API.
     public partial class Form1 : Form
     {
         private readonly MonAnApiService _monAnApiService;
@@ -100,6 +101,7 @@ namespace Restaurant.Admin
 
         public Form1()
         {
+            // Khởi tạo giao diện, API client và các control nghiệp vụ sau khi đăng nhập.
             InitializeComponent();
 
             btnDangXuat.Text = "Đăng xuất";

@@ -3,7 +3,7 @@ using Restaurant.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Cấu hình MVC, phiên giỏ hàng và các client HTTP gọi sang Restaurant.API.
 builder.Services.AddControllersWithViews();
 
 // Cho phép HttpClient đọc cookie/claims của request Web hiện tại.
@@ -73,6 +73,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 app.UseSession();
 
+// Cookie xác thực Web được dùng để tạo ClaimsPrincipal trước khi kiểm tra quyền.
 app.UseAuthentication();
 app.UseAuthorization();
 

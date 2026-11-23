@@ -13,6 +13,7 @@ using AuthenticatedUserDto = Restaurant.Application.DTOs.AuthenticatedUserDto;
 
 namespace Restaurant.Application.Interfaces;
 
+// Hợp đồng xác thực cho hai nhóm người dùng: khách hàng trên Web và nhân viên trên Desktop.
 public interface IAuthService
 {
     // 1. Đăng ký tài khoản khách hàng

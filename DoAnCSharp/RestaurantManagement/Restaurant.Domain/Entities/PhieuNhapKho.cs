@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Phiếu ghi nhận một lần nhập nguyên liệu vào kho và nhân viên thực hiện.
     public class PhieuNhapKho
     {
         public int MaPhieuNhap { get; set; }

@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Hồ sơ liên hệ của khách hàng, được tham chiếu bởi tài khoản và các giao dịch.
     public class KhachHang
     {
         public int MaKhachHang { get; set; }

@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Tên khu vực là duy nhất để tránh trùng khi nhân viên bố trí bàn.
 public sealed class KhuVucConfiguration : IEntityTypeConfiguration<KhuVuc>
 {
     public void Configure(EntityTypeBuilder<KhuVuc> builder)

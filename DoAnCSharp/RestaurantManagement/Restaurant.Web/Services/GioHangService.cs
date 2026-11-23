@@ -2,6 +2,7 @@ using System.Text.Json;
 
 namespace Restaurant.Web.Services;
 
+// Lưu giỏ hàng theo session dưới dạng JSON, tách biệt dữ liệu giữa các phiên Web.
 public sealed class CartService : ICartService
 {
     private const string SessionKey = "restaurant-cart";
@@ -25,6 +26,7 @@ public sealed class CartService : ICartService
             throw new ArgumentOutOfRangeException(nameof(quantity));
         }
 
+        // Cộng dồn số lượng món và chặn tối đa 99 phần cho mỗi món.
         var cart = ReadCart();
         cart.TryGetValue(foodId, out var currentQuantity);
         cart[foodId] = Math.Min(currentQuantity + quantity, 99);

@@ -21,6 +21,7 @@ using AuthenticatedUserDto = Restaurant.Application.DTOs.AuthenticatedUserDto;
 
 namespace Restaurant.Infrastructure.Services;
 
+// Xử lý đăng ký/đăng nhập, hồ sơ khách hàng và phát hành token xác thực.
 public sealed class AuthService : IAuthService
 {
     private const string CustomerRoleName = "KhachHang";

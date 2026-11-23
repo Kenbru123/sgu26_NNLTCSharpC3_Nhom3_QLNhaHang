@@ -9,6 +9,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.API.Controllers;
 
+// API tra cứu hóa đơn, chốt thanh toán và cập nhật tiến trình giao hàng.
 [ApiController]
 [Authorize(Roles = RestaurantRoles.ManagerOrEmployee)]
 [Route("api/thanh-toan")]

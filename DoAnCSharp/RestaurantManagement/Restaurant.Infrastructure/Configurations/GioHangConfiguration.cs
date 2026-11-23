@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Mỗi khách hàng có tối đa một giỏ hàng được lưu trong database.
 public sealed class GioHangConfiguration : IEntityTypeConfiguration<GioHang>
 {
     public void Configure(EntityTypeBuilder<GioHang> builder)

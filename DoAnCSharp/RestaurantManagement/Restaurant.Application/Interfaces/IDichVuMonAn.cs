@@ -2,6 +2,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Application.Interfaces;
 
+// Hợp đồng đọc và quản lý danh mục/món ăn dùng chung giữa API và các giao diện.
 public interface IFoodService
 {
     Task<IReadOnlyList<FoodResponse>> GetMenuAsync(

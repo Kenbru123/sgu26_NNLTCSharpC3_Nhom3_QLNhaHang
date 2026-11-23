@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.Application.DTOs;
 
+// Các hợp đồng trao đổi cho tồn kho, phiếu nhập/xuất và hóa đơn thanh toán.
 public sealed record NguyenLieuDto(
     int MaNguyenLieu,
     string TenNguyenLieu,

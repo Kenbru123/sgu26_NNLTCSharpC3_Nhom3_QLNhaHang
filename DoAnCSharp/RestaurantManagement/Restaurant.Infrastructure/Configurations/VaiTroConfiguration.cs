@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Cấu hình danh mục vai trò và bảo đảm tên vai trò không bị trùng.
 public sealed class VaiTroConfiguration : IEntityTypeConfiguration<VaiTro>
 {
     public void Configure(EntityTypeBuilder<VaiTro> builder)

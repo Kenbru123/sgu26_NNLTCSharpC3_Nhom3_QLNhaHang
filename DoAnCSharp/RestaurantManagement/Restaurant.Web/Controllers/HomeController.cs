@@ -5,6 +5,7 @@ using System.Diagnostics;
 
 namespace Restaurant.Web.Controllers
 {
+    // Chuẩn bị dữ liệu trang chủ và các trang tĩnh/chẩn đoán lỗi.
     public class HomeController : Controller
     {
         private readonly IMonAnApiService _monAnApiService;

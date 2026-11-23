@@ -6,6 +6,7 @@ using Restaurant.API.Authentication;
 
 namespace Restaurant.API.Controllers;
 
+// Khách quản lý đặt bàn của mình; nhân viên/quản lý xem danh sách và xử lý trạng thái.
 [ApiController]
 [Authorize]
 [Route("api/dat-ban")]

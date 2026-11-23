@@ -12,6 +12,7 @@ using Restaurant.Application.Interfaces;
 using Restaurant.Infrastructure.Data;
 using Restaurant.Infrastructure.Services;
 
+// Cho phép tạo tài khoản quản trị ban đầu bằng lệnh riêng, không khởi động web server.
 // Lệnh khởi tạo tài khoản Admin thủ công
 if (args.Any(argument =>
     argument.Equals(
@@ -197,7 +198,7 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
-// Giới hạn request trước khi xử lý đăng nhập
+// Thứ tự quan trọng: giới hạn request, xác thực token rồi mới kiểm tra quyền.
 app.UseRateLimiter();
 
 // Xác thực người dùng

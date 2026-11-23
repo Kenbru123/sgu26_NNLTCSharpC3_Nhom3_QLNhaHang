@@ -3,6 +3,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin;
 
+// Màn hình bếp tự làm mới hàng đợi và cho phép nhận/hoàn tất từng món.
 public sealed class CheBienControl : UserControl
 {
     private readonly GoiMonApiService _apiService = new();
@@ -149,6 +150,7 @@ public sealed class CheBienControl : UserControl
 
     private async Task RefreshAsync()
     {
+        // Giữ món đang chọn sau mỗi lần tải lại để thao tác không nhầm dòng.
         if (_loading)
         {
             return;

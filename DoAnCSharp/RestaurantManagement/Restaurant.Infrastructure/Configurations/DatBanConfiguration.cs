@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Ràng buộc thời gian, số khách và trạng thái đặt bàn trước khi dữ liệu được lưu.
 public sealed class DatBanConfiguration : IEntityTypeConfiguration<DatBan>
 {
     public void Configure(EntityTypeBuilder<DatBan> builder)

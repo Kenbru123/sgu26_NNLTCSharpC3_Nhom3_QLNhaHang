@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.Web.Models;
 
+// Dữ liệu form đăng nhập khách hàng và quy tắc kiểm tra đầu vào.
 public sealed class LoginViewModel
 {
     [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập.")]

@@ -1,5 +1,6 @@
 namespace Restaurant.API.Authentication;
 
+// Gom cấu hình phát hành JWT để controller tạo token đúng issuer/audience.
 public sealed class JwtOptions
 {
     public const string SectionName = "Jwt";

@@ -5,6 +5,7 @@ using Restaurant.Application.Interfaces;
 
 namespace Restaurant.API.Controllers;
 
+// Các endpoint quản trị tài khoản nhân viên, giới hạn cho Quản lý/Admin.
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Policy = "ManagementOnly")]

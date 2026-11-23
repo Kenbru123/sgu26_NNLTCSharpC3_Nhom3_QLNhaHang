@@ -2,6 +2,7 @@ using Restaurant.Application.DTOs.Account;
 
 namespace Restaurant.Application.Interfaces;
 
+// Hợp đồng nghiệp vụ quản lý tài khoản nhân viên: tạo, phân quyền, khóa và đổi mật khẩu.
 public interface IAccountService
 {
     Task<IReadOnlyList<EmployeeAccountResponse>> GetEmployeeAccountsAsync(

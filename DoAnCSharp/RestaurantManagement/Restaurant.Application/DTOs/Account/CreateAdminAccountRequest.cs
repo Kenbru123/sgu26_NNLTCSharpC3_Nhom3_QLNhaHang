@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.Application.DTOs.Account;
 
+// Dữ liệu API cần để tạo tài khoản quản trị cùng hồ sơ nhân viên liên kết.
 public sealed class CreateAdminAccountRequest
 {
     [Required, StringLength(80, MinimumLength = 1)]

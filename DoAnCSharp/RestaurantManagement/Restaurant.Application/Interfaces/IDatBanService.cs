@@ -2,6 +2,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Application.Interfaces;
 
+// Hợp đồng tạo, tra cứu lịch sử khách hàng và xử lý yêu cầu đặt bàn của nhân viên.
 public interface IDatBanService
 {
     Task<DatBanResponse> CreateAsync(

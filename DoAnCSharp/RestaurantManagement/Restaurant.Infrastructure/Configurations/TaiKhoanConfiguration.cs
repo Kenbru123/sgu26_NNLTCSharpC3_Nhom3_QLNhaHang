@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Một tài khoản gắn đúng một hồ sơ khách hàng hoặc nhân viên; username luôn duy nhất.
 public sealed class TaiKhoanConfiguration : IEntityTypeConfiguration<TaiKhoan>
 {
     public void Configure(EntityTypeBuilder<TaiKhoan> builder)

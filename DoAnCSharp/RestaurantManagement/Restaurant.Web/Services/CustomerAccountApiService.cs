@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Web.Services;
 
+// Client HTTP gửi yêu cầu hồ sơ và đổi mật khẩu kèm JWT từ cookie Web.
 public sealed class CustomerAccountApiService : ICustomerAccountApiService
 {
     private readonly HttpClient _httpClient;

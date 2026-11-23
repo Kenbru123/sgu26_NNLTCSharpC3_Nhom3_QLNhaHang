@@ -6,6 +6,7 @@ using Restaurant.Web.Services;
 
 namespace Restaurant.Web.Controllers;
 
+// Điều phối giỏ hàng theo session, quy trình checkout và lịch sử/tra cứu đơn online.
 public sealed class CartController : Controller
 {
     private readonly ICartService _cartService;

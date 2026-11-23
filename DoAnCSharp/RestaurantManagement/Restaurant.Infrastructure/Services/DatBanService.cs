@@ -6,6 +6,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.Infrastructure.Services;
 
+// Xử lý đặt bàn của khách và các thao tác quản lý trạng thái đặt bàn.
 public sealed class DatBanService : IDatBanService
 {
     private static readonly string[] ActiveStatuses =
@@ -24,6 +25,7 @@ public sealed class DatBanService : IDatBanService
         CancellationToken cancellationToken)
     {
         var start = request.ThoiGianDen;
+        // Mỗi lượt đặt mặc định giữ bàn trong 2 giờ để kiểm tra giao nhau lịch đặt.
         var end = start.AddHours(2);
         var now = DateTime.Now;
 
@@ -44,6 +46,7 @@ public sealed class DatBanService : IDatBanService
             throw new KeyNotFoundException("Không tìm thấy thông tin khách hàng.");
         }
 
+        // Loại các bàn có đặt chỗ đang hiệu lực giao với khoảng thời gian yêu cầu.
         var reservedTableIds = await _context.DatBans
             .Where(reservation =>
                 reservation.MaBan.HasValue &&
@@ -53,6 +56,7 @@ public sealed class DatBanService : IDatBanService
             .Select(reservation => reservation.MaBan!.Value)
             .ToListAsync(cancellationToken);
 
+        // Chọn bàn còn trống có sức chứa vừa đủ để tránh dùng bàn quá lớn.
         var table = await _context.BanAns
             .AsNoTracking()
             .Where(table =>

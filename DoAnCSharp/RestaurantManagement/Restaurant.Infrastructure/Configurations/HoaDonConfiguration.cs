@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Cấu hình hóa đơn: giới hạn số tiền/VAT, trạng thái hợp lệ và một hóa đơn mỗi đơn hàng.
 public sealed class HoaDonConfiguration : IEntityTypeConfiguration<HoaDon>
 {
     public void Configure(EntityTypeBuilder<HoaDon> builder)

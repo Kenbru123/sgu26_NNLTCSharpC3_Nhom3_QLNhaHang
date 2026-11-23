@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin.Services;
 
+// Client CRUD khu vực bàn và chuẩn hóa lỗi HTTP để giao diện hiển thị.
 public sealed class KhuVucApiService
 {
     private readonly HttpClient _httpClient = new()

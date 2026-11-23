@@ -6,6 +6,7 @@ using Restaurant.Web.Services;
 
 namespace Restaurant.Web.Controllers;
 
+// Trang khách hàng gửi yêu cầu đặt bàn và xem lịch sử do API cung cấp.
 [Authorize]
 public sealed class DatBanController : Controller
 {

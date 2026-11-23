@@ -3,6 +3,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin;
 
+// Form đăng nhập nhân viên; thành công sẽ lưu JWT vào ApiSession để dùng chung.
 public sealed class LoginForm : Form
 {
     private readonly AuthApiService _authApiService = new();
@@ -77,6 +78,7 @@ public sealed class LoginForm : Form
 
     private async Task LoginAsync()
     {
+        // Kiểm tra đầu vào trước khi gửi yêu cầu xác thực tới API.
         if (string.IsNullOrWhiteSpace(_txtUsername.Text) ||
             string.IsNullOrWhiteSpace(_txtPassword.Text))
         {

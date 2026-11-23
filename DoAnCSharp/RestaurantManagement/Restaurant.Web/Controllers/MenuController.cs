@@ -4,6 +4,7 @@ using Restaurant.Web.Services;
 
 namespace Restaurant.Web.Controllers;
 
+// Lấy thực đơn, danh mục và chi tiết món để hiển thị trên các trang Web.
 public sealed class MenuController : Controller
 {
     private readonly IMonAnApiService _monAnApiService;

@@ -2,6 +2,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Application.Interfaces;
 
+// Hợp đồng quản lý đơn online, tra cứu đơn và cập nhật trạng thái giao hàng.
 public interface IOnlineOrderService
 {
     Task<IReadOnlyList<OnlineOrderResponse>> GetAllAsync(

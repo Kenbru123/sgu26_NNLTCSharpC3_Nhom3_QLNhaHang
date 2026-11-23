@@ -6,6 +6,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Services;
 
+// Cung cấp thực đơn cho khách và các thao tác quản lý món ăn/danh mục.
 public sealed class FoodService : IFoodService
 {
     private readonly RestaurantDbContext _context;

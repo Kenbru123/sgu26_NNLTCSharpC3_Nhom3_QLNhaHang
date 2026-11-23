@@ -4,6 +4,7 @@ using Restaurant.Domain.Entities;
 
 namespace Restaurant.Infrastructure.Configurations;
 
+// Cấu hình độ dài và trường bắt buộc của hồ sơ liên hệ khách hàng.
 public sealed class KhachHangConfiguration : IEntityTypeConfiguration<KhachHang>
 {
     public void Configure(EntityTypeBuilder<KhachHang> builder)

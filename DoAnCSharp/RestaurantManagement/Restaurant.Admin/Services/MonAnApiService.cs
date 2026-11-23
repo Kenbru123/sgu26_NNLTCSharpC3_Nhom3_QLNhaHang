@@ -4,6 +4,7 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Admin.Services;
 
+// Client đọc thực đơn và thực hiện các thao tác quản lý món ăn/danh mục.
 public sealed class MonAnApiService
 {
     private readonly HttpClient _httpClient;

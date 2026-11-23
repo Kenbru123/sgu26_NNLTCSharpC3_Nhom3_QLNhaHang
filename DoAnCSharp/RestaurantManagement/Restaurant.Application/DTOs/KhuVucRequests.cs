@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Restaurant.Application.DTOs;
 
+// Request tạo/cập nhật khu vực; giới hạn độ dài được kiểm tra ở tầng API.
 public sealed record CreateKhuVucRequest
 {
     [Required, StringLength(100)]

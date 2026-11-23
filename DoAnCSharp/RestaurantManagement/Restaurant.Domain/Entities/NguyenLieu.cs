@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Restaurant.Domain.Entities
 {
+    // Nguyên liệu tồn kho; mức tồn tối thiểu hỗ trợ cảnh báo khi sắp hết hàng.
     public class NguyenLieu
     {
         public int MaNguyenLieu { get; set; }

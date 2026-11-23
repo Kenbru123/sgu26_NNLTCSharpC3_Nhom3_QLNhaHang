@@ -5,6 +5,7 @@ using Restaurant.Application.Interfaces;
 
 namespace Restaurant.API.Controllers;
 
+// Cho khách hàng đã đăng nhập xem/cập nhật hồ sơ và đổi mật khẩu của chính mình.
 [ApiController]
 [Authorize(Roles = "KhachHang")]
 [Route("api/account")]
