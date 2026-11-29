@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Application.DTOs;
 using Restaurant.Application.Interfaces;
@@ -74,6 +75,9 @@ public sealed class PaymentService : IPaymentService
             throw new ArgumentException(
                 "VAT phải nằm trong khoảng 0-100% và có tối đa 2 chữ số thập phân.");
         }
+
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
 
         var order = await _context.DonHangs
             .SingleOrDefaultAsync(
@@ -154,6 +158,7 @@ public sealed class PaymentService : IPaymentService
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return new HoaDonDto(
             invoice.MaHoaDon,

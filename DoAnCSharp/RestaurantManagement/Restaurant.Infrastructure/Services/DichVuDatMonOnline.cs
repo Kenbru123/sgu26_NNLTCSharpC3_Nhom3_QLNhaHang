@@ -129,6 +129,9 @@ public sealed class OnlineOrderService : IOnlineOrderService
             throw new ArgumentException("Trạng thái đơn online phải là Đang phục vụ hoặc Đã hủy.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var order = await _context.DonHangs.SingleOrDefaultAsync(
             item => item.MaDonHang == id &&
                     (item.LoaiDon == "OnlineGiaoHang" || item.LoaiDon == "OnlineNhanTaiQuay"),
@@ -164,6 +167,7 @@ public sealed class OnlineOrderService : IOnlineOrderService
 
         order.TrangThaiDon = status;
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await GetByIdAsync(id, cancellationToken);
     }
 
