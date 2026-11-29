@@ -14,7 +14,7 @@ public sealed class GoiMonApiService
     {
         _httpClient = new HttpClient
         {
-            BaseAddress = new Uri("https://localhost:7053/")
+            BaseAddress = new Uri("http://localhost:5080/")
         };
         ApiSession.ApplyAuthorization(_httpClient);
     }

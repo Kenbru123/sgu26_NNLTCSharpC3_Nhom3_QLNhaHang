@@ -10,7 +10,8 @@
     <p class="lead">Mã đơn hàng của bạn: <strong>#@Model.MaDonHang</strong></p>
     <p>Trạng thái: @Model.TrangThaiDon</p>
     <p>Cách nhận: @(Model.LoaiDon == "OnlineGiaoHang" ? "Giao hàng" : "Nhận tại quầy")</p>
+    <p>Phí giao hàng: <strong>@Model.PhiGiao.ToString("N0") đ</strong></p>
     <p class="fs-5">Tổng tiền: <strong>@Model.TongTien.ToString("N0") đ</strong></p>
-    <p class="text-secondary">Nhân viên sẽ xác nhận đơn hàng. Thanh toán chưa được thực hiện trên website.</p>
+    <p class="text-secondary">Đơn hàng đã được ghi nhận thanh toán online. Nhân viên sẽ xác nhận và chuẩn bị món.</p>
     <a asp-controller="Menu" asp-action="Index" class="btn btn-gold px-4">Tiếp tục xem thực đơn</a>
 </div>

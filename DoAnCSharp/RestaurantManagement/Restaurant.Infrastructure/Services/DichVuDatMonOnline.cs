@@ -10,6 +10,8 @@ namespace Restaurant.Infrastructure.Services;
 // Tạo và quản lý đơn online gồm giao hàng tận nơi hoặc khách tự nhận tại quầy.
 public sealed class OnlineOrderService : IOnlineOrderService
 {
+    private const decimal DeliveryFee = 20_000m;
+
     private readonly RestaurantDbContext _context;
 
     public OnlineOrderService(RestaurantDbContext context)
@@ -224,7 +226,9 @@ public sealed class OnlineOrderService : IOnlineOrderService
             DiaChiGiao = request.LoaiDon == "OnlineGiaoHang"
                 ? request.DiaChiGiao?.Trim()
                 : null,
-            PhiGiao = 0m,
+            PhiGiao = request.LoaiDon == "OnlineGiaoHang"
+                ? DeliveryFee
+                : 0m,
             TrangThaiDon = "ChoXacNhan",
             TrangThaiGiao = request.LoaiDon == "OnlineGiaoHang" ? "ChoLayHang" : null,
             ThoiGianTao = DateTime.Now,
