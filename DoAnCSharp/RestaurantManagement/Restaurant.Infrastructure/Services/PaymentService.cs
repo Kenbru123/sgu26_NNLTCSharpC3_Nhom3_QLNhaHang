@@ -80,6 +80,11 @@ public sealed class PaymentService : IPaymentService
             throw new KeyNotFoundException("Đơn hàng không tồn tại.");
         }
 
+        if (order.TrangThaiDon is "DaHuy" or "HoanThanh")
+        {
+            throw new InvalidOperationException("Không thể thanh toán đơn đã hủy hoặc đã hoàn tất.");
+        }
+
         var hasItems = await _context.ChiTietDonHangs
             .AnyAsync(item => item.MaDonHang == orderId, cancellationToken);
 
@@ -123,10 +128,10 @@ public sealed class PaymentService : IPaymentService
             : invoice.ThoiGianLap;
         invoice.ThoiGianThanhToan = now;
         invoice.TienHang = subtotal;
-        invoice.PhiGiaoChot = 0m;
+        invoice.PhiGiaoChot = order.LoaiDon == "OnlineGiaoHang" ? order.PhiGiao : 0m;
         invoice.TyLeVAT = request.TyLeVAT;
         invoice.TienVAT = vatAmount;
-        invoice.TongThanhToan = subtotal + vatAmount;
+        invoice.TongThanhToan = subtotal + invoice.PhiGiaoChot + vatAmount;
         invoice.PhuongThucThanhToan = paymentMethod;
         invoice.TrangThaiThanhToan = "DaThanhToan";
 
@@ -190,6 +195,32 @@ public sealed class PaymentService : IPaymentService
         {
             throw new ArgumentException(
                 "Chỉ đơn hàng giao tận nơi mới có thể cập nhật trạng thái giao hàng.");
+        }
+
+        var invoice = await _context.HoaDons
+            .SingleOrDefaultAsync(item => item.MaDonHang == orderId, cancellationToken);
+        if (invoice?.TrangThaiThanhToan != "DaThanhToan")
+        {
+            throw new InvalidOperationException(
+                "Chỉ đơn hàng đã thanh toán mới được cập nhật trạng thái giao hàng.");
+        }
+
+        var statusOrder = new Dictionary<string, int>
+        {
+            ["ChoLayHang"] = 0,
+            ["DangGiao"] = 1,
+            ["DaGiao"] = 2,
+            ["DaNhan"] = 3,
+            ["HoanTat"] = 4
+        };
+        var currentStatus = string.IsNullOrWhiteSpace(order.TrangThaiGiao)
+            ? "ChoLayHang"
+            : order.TrangThaiGiao;
+        if (statusOrder.TryGetValue(currentStatus, out var currentOrder) &&
+            statusOrder[normalized] < currentOrder)
+        {
+            throw new InvalidOperationException(
+                "Trạng thái giao hàng không được quay ngược.");
         }
 
         order.TrangThaiGiao = normalized;

@@ -111,6 +111,10 @@ public sealed class ThanhToanController : ControllerBase
         {
             return BadRequest(new ProblemDetails { Title = exception.Message });
         }
+        catch (InvalidOperationException exception)
+        {
+            return Conflict(new ProblemDetails { Title = exception.Message });
+        }
     }
 
     private async Task<int> GetEmployeeIdAsync(
