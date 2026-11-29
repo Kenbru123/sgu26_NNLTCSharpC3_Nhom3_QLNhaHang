@@ -784,7 +784,9 @@ public sealed class GoiMonService : IGoiMonService
                             candidate.TrangThaiCheBien != "DaHuy",
                 cancellationToken);
 
-        if (!hasUnfinishedItems && order.TrangThaiDon != "HoanThanh")
+        if (!hasUnfinishedItems &&
+            order.LoaiDon is ("OnlineGiaoHang" or "OnlineNhanTaiQuay") &&
+            order.TrangThaiDon != "HoanThanh")
         {
             order.TrangThaiDon = "HoanThanh";
             await EnsureOnlineOrderInvoiceAsync(order, cancellationToken);
