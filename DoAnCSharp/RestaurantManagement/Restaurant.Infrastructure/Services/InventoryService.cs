@@ -441,6 +441,9 @@ public sealed class InventoryService : IInventoryService
             throw new ArgumentException("Trạng thái phiếu nhập không hợp lệ.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var receipt = await _context.PhieuNhapKhos
             .SingleOrDefaultAsync(
                 item => item.MaPhieuNhap == receiptId,
@@ -459,6 +462,7 @@ public sealed class InventoryService : IInventoryService
 
         receipt.TrangThai = trangThai;
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await BuildReceiptDtoAsync(receipt.MaPhieuNhap, cancellationToken);
     }
 
@@ -472,6 +476,9 @@ public sealed class InventoryService : IInventoryService
         {
             throw new ArgumentException("Trạng thái phiếu xuất không hợp lệ.");
         }
+
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
 
         var receipt = await _context.PhieuXuatKhos
             .SingleOrDefaultAsync(
@@ -488,9 +495,6 @@ public sealed class InventoryService : IInventoryService
             throw new InvalidOperationException(
                 $"Không thể chuyển phiếu xuất từ {receipt.TrangThai} sang {trangThai}.");
         }
-
-        await using var transaction = await _context.Database
-            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
 
         if (trangThai == "XacNhan")
         {

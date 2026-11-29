@@ -196,6 +196,9 @@ public sealed class PaymentService : IPaymentService
             throw new ArgumentException("Trạng thái giao hàng không hợp lệ.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var order = await _context.DonHangs
             .SingleOrDefaultAsync(
                 item => item.MaDonHang == orderId,
@@ -245,6 +248,7 @@ public sealed class PaymentService : IPaymentService
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await GetInvoiceAsync(orderId, cancellationToken);
     }
 }

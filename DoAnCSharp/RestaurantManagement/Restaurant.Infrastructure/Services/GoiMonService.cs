@@ -741,6 +741,9 @@ public sealed class GoiMonService : IGoiMonService
                 cancellationToken);
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var order = await FindKitchenOrderAsync(id, cancellationToken);
         EnsureOrderOpen(order);
 
@@ -792,6 +795,8 @@ public sealed class GoiMonService : IGoiMonService
             await EnsureOnlineOrderInvoiceAsync(order, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
         }
+
+        await transaction.CommitAsync(cancellationToken);
 
         return await GetOrderByIdAsync(id, cancellationToken);
     }

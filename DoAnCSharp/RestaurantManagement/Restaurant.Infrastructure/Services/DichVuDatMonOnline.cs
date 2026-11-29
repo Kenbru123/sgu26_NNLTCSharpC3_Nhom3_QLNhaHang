@@ -80,6 +80,9 @@ public sealed class OnlineOrderService : IOnlineOrderService
             throw new ArgumentException("Trạng thái giao hàng không hợp lệ.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var order = await _context.DonHangs.SingleOrDefaultAsync(
             item => item.MaDonHang == id && item.LoaiDon == "OnlineGiaoHang",
             cancellationToken);
@@ -88,9 +91,40 @@ public sealed class OnlineOrderService : IOnlineOrderService
             return null;
         }
 
+        var invoice = await _context.HoaDons
+            .SingleOrDefaultAsync(item => item.MaDonHang == id, cancellationToken);
+        if (invoice?.TrangThaiThanhToan != "DaThanhToan")
+        {
+            throw new InvalidOperationException(
+                "Chỉ đơn hàng đã thanh toán mới được cập nhật trạng thái giao hàng.");
+        }
+
+        var statusOrder = new Dictionary<string, int>
+        {
+            ["ChoLayHang"] = 0,
+            ["DangGiao"] = 1,
+            ["DaGiao"] = 2,
+            ["DaNhan"] = 3,
+            ["HoanTat"] = 4
+        };
+        var currentStatus = string.IsNullOrWhiteSpace(order.TrangThaiGiao)
+            ? "ChoLayHang"
+            : order.TrangThaiGiao;
+        if (statusOrder.TryGetValue(currentStatus, out var currentOrder) &&
+            statusOrder[status] < currentOrder)
+        {
+            throw new InvalidOperationException(
+                "Trạng thái giao hàng không được quay ngược.");
+        }
+
         order.TrangThaiGiao = status;
+        if (status is "DaNhan" or "HoanTat")
+        {
+            order.TrangThaiDon = "HoanTat";
+        }
 
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await GetByIdAsync(id, cancellationToken);
     }
 

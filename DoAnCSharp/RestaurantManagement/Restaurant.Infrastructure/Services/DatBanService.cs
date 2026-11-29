@@ -175,6 +175,9 @@ public sealed class DatBanService : IDatBanService
         string status,
         CancellationToken cancellationToken)
     {
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var reservation = await _context.DatBans.FirstOrDefaultAsync(
             item => item.MaDatBan == id,
             cancellationToken);
@@ -191,6 +194,7 @@ public sealed class DatBanService : IDatBanService
 
         reservation.TrangThai = status;
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return await (
             from item in _context.DatBans.AsNoTracking()
@@ -223,7 +227,7 @@ public sealed class DatBanService : IDatBanService
         return current switch
         {
             "ChoXacNhan" => next is "DaXacNhan" or "DaHuy",
-            "DaXacNhan" => next is "DaDen" or "DaHuy",
+            "DaXacNhan" => next is "DaDen" or "DaHuy" or "KhongDen",
             "DaDen" => next == "HoanTat",
             _ => false
         };
