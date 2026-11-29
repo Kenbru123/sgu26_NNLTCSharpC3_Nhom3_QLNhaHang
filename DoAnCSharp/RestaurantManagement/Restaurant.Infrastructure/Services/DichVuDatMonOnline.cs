@@ -256,6 +256,32 @@ public sealed class OnlineOrderService : IOnlineOrderService
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        // Đơn online được thanh toán ngay khi đặt, nên tạo hóa đơn để doanh thu được ghi nhận.
+        var subtotal = responseItems.Sum(item => item.ThanhTien);
+        var employeeId = await _context.NhanViens
+            .Where(employee => employee.TrangThaiLamViec)
+            .OrderBy(employee => employee.MaNhanVien)
+            .Select(employee => (int?)employee.MaNhanVien)
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException(
+                "Chưa có nhân viên đang làm việc để lập hóa đơn online.");
+        _context.HoaDons.Add(new HoaDon
+        {
+            MaDonHang = order.MaDonHang,
+            MaNhanVienLap = employeeId,
+            ThoiGianLap = DateTime.UtcNow,
+            ThoiGianThanhToan = DateTime.UtcNow,
+            TienHang = subtotal,
+            PhiGiaoChot = order.PhiGiao,
+            TyLeVAT = 0m,
+            TienVAT = 0m,
+            TongThanhToan = subtotal + order.PhiGiao,
+            PhuongThucThanhToan = "Online",
+            TrangThaiThanhToan = "DaThanhToan"
+        });
+        await _context.SaveChangesAsync(cancellationToken);
+
         var response = new OnlineOrderResponse(
             order.MaDonHang,
             order.LoaiDon,
@@ -267,7 +293,7 @@ public sealed class OnlineOrderService : IOnlineOrderService
             order.PhiGiao,
             new DateTimeOffset(
                 DateTime.SpecifyKind(order.ThoiGianTao, DateTimeKind.Local)),
-            responseItems.Sum(item => item.ThanhTien) + order.PhiGiao,
+            subtotal + order.PhiGiao,
             responseItems);
         await transaction.CommitAsync(cancellationToken);
 

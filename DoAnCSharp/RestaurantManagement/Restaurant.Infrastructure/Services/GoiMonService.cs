@@ -732,6 +732,15 @@ public sealed class GoiMonService : IGoiMonService
                 "Trạng thái món hợp lệ là Đang chế biến hoặc Đã chế biến.");
         }
 
+        // Khi bếp bắt đầu chế biến, nguyên liệu được xuất tự động theo công thức món.
+        if (request.TrangThaiCheBien == "DangCheBien")
+        {
+            return await StartFoodPreparationAsync(
+                id,
+                detailId,
+                cancellationToken);
+        }
+
         var order = await FindKitchenOrderAsync(id, cancellationToken);
         EnsureOrderOpen(order);
 
@@ -778,10 +787,211 @@ public sealed class GoiMonService : IGoiMonService
         if (!hasUnfinishedItems && order.TrangThaiDon != "HoanThanh")
         {
             order.TrangThaiDon = "HoanThanh";
+            await EnsureOnlineOrderInvoiceAsync(order, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
         }
 
         return await GetOrderByIdAsync(id, cancellationToken);
+    }
+
+    private async Task EnsureOnlineOrderInvoiceAsync(
+        Domain.Entities.DonHang order,
+        CancellationToken cancellationToken)
+    {
+        if (order.LoaiDon is not ("OnlineGiaoHang" or "OnlineNhanTaiQuay"))
+        {
+            return;
+        }
+
+        var invoice = await _context.HoaDons
+            .SingleOrDefaultAsync(
+                candidate => candidate.MaDonHang == order.MaDonHang,
+                cancellationToken);
+
+        if (invoice?.TrangThaiThanhToan == "DaThanhToan")
+        {
+            return;
+        }
+
+        var employeeId = await _context.NhanViens
+            .Where(employee => employee.TrangThaiLamViec)
+            .OrderBy(employee => employee.MaNhanVien)
+            .Select(employee => (int?)employee.MaNhanVien)
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException(
+                "Chưa có nhân viên đang làm việc để lập hóa đơn online.");
+
+        var subtotal = await _context.ChiTietDonHangs
+            .Where(detail => detail.MaDonHang == order.MaDonHang)
+            .SumAsync(
+                detail => (decimal?)(detail.SoLuong * detail.DonGia),
+                cancellationToken) ?? 0m;
+
+        var now = DateTime.UtcNow;
+        invoice ??= new Domain.Entities.HoaDon
+        {
+            MaDonHang = order.MaDonHang,
+            ThoiGianLap = now
+        };
+
+        invoice.MaNhanVienLap = employeeId;
+        invoice.ThoiGianThanhToan = now;
+        invoice.TienHang = subtotal;
+        invoice.PhiGiaoChot = order.PhiGiao;
+        invoice.TyLeVAT = 0m;
+        invoice.TienVAT = 0m;
+        invoice.TongThanhToan = subtotal + order.PhiGiao;
+        invoice.PhuongThucThanhToan = "Online";
+        invoice.TrangThaiThanhToan = "DaThanhToan";
+
+        if (invoice.MaHoaDon == 0)
+        {
+            _context.HoaDons.Add(invoice);
+        }
+    }
+
+    private async Task<GoiMonPhieuChiTietDto?> StartFoodPreparationAsync(
+        int orderId,
+        int detailId,
+        CancellationToken cancellationToken)
+    {
+        // Serializable ngăn hai thao tác bếp cùng trừ tồn cho một món.
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
+        var order = await FindKitchenOrderAsync(orderId, cancellationToken);
+        EnsureOrderOpen(order);
+
+        var detail = await _context.ChiTietDonHangs
+            .SingleOrDefaultAsync(
+                candidate => candidate.MaChiTietDonHang == detailId &&
+                             candidate.MaDonHang == orderId,
+                cancellationToken);
+
+        if (detail is null)
+        {
+            return null;
+        }
+
+        if (detail.TrangThaiCheBien != "ChoCheBien")
+        {
+            throw new GoiMonConflictException(
+                "Món đã được tiếp nhận chế biến hoặc đã hoàn tất.");
+        }
+
+        // Khóa duy nhất theo chi tiết đơn giúp thao tác tự động không tạo phiếu trùng.
+        var existingIssue = await _context.PhieuXuatKhos
+            .SingleOrDefaultAsync(
+                receipt => receipt.MaChiTietDonHang == detailId,
+                cancellationToken);
+        if (existingIssue is not null)
+        {
+            throw new GoiMonConflictException(
+                "Món này đã có phiếu xuất nguyên liệu.");
+        }
+
+        var recipe = await _context.CongThucMons
+            .AsNoTracking()
+            .Where(item => item.MaMon == detail.MaMon)
+            .Join(
+                _context.NguyenLieus.AsNoTracking(),
+                item => item.MaNguyenLieu,
+                ingredient => ingredient.MaNguyenLieu,
+                (item, ingredient) => new
+                {
+                    item.MaNguyenLieu,
+                    item.DinhLuong,
+                    ingredient.TenNguyenLieu
+                })
+            .ToListAsync(cancellationToken);
+
+        if (recipe.Count == 0)
+        {
+            throw new GoiMonConflictException(
+                "Món chưa được khai báo công thức nguyên liệu.");
+        }
+
+        var issueItems = recipe
+            .Select(item => new
+            {
+                item.MaNguyenLieu,
+                item.TenNguyenLieu,
+                SoLuong = item.DinhLuong * detail.SoLuong
+            })
+            .ToList();
+
+        foreach (var item in issueItems)
+        {
+            if (item.SoLuong <= 0)
+            {
+                throw new GoiMonConflictException(
+                    $"Định lượng nguyên liệu '{item.TenNguyenLieu}' không hợp lệ.");
+            }
+
+            var available = await GetAvailableQuantityAsync(
+                item.MaNguyenLieu,
+                cancellationToken);
+            if (available < item.SoLuong)
+            {
+                throw new GoiMonConflictException(
+                    $"Nguyên liệu '{item.TenNguyenLieu}' không đủ tồn kho để chế biến món.");
+            }
+        }
+
+        var issue = new Domain.Entities.PhieuXuatKho
+        {
+            MaChiTietDonHang = detailId,
+            ThoiGianXuat = DateTime.UtcNow,
+            LoaiXuat = "CheBien",
+            TrangThai = "XacNhan",
+            LyDo = $"Tự động xuất theo công thức món #{detail.MaMon}."
+        };
+        _context.PhieuXuatKhos.Add(issue);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        foreach (var item in issueItems)
+        {
+            _context.ChiTietPhieuXuats.Add(new Domain.Entities.ChiTietPhieuXuat
+            {
+                MaPhieuXuat = issue.MaPhieuXuat,
+                MaNguyenLieu = item.MaNguyenLieu,
+                SoLuongXuat = item.SoLuong
+            });
+        }
+
+        detail.TrangThaiCheBien = "DangCheBien";
+        detail.ThoiGianBatDau = DateTime.UtcNow;
+        await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return await GetOrderByIdAsync(orderId, cancellationToken);
+    }
+
+    private async Task<decimal> GetAvailableQuantityAsync(
+        int ingredientId,
+        CancellationToken cancellationToken)
+    {
+        var totalInbound = await _context.ChiTietPhieuNhaps
+            .Where(item => item.MaNguyenLieu == ingredientId)
+            .Join(
+                _context.PhieuNhapKhos
+                    .Where(receipt => receipt.TrangThai == "XacNhan"),
+                detail => detail.MaPhieuNhap,
+                receipt => receipt.MaPhieuNhap,
+                (detail, _) => detail.SoLuongNhap)
+            .SumAsync(cancellationToken);
+
+        var totalOutbound = await _context.ChiTietPhieuXuats
+            .Where(item => item.MaNguyenLieu == ingredientId)
+            .Join(
+                _context.PhieuXuatKhos
+                    .Where(receipt => receipt.TrangThai == "XacNhan"),
+                detail => detail.MaPhieuXuat,
+                receipt => receipt.MaPhieuXuat,
+                (detail, _) => detail.SoLuongXuat)
+            .SumAsync(cancellationToken);
+
+        return totalInbound - totalOutbound;
     }
 
     private async Task<Domain.Entities.DonHang> FindOrderAsync(

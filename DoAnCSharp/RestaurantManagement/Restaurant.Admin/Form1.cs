@@ -16,6 +16,7 @@ namespace Restaurant.Admin
         private readonly GoiMonControl _goiMonControl;
         private readonly CheBienControl _cheBienControl;
         private readonly DashboardControl _dashboardControl;
+        private readonly CongThucControl _congThucControl;
         private readonly DataGridView dgvBanAn = new();
         private readonly Panel pnlDanhSachBanAn = new();
         private readonly Label lblBanAnKhongCoKetQua = new();
@@ -130,7 +131,9 @@ namespace Restaurant.Admin
             _goiMonControl = new GoiMonControl();
             _cheBienControl = new CheBienControl();
             _dashboardControl = new DashboardControl();
+            _congThucControl = new CongThucControl();
             InitializeMonAnTab();
+            InitializeCongThucTab();
             InitializeKhoTab();
             InitializePaymentTab();
             InitializeOnlineOrdersTab();
@@ -153,6 +156,21 @@ namespace Restaurant.Admin
             InitializeAccountTab();
             InitializeDashboardTab();
             ConfigureReadableLayout();
+        }
+
+        private void InitializeCongThucTab()
+        {
+            if (!ApiSession.IsManager)
+            {
+                return;
+            }
+
+            var page = new TabPage("Công thức món")
+            {
+                Padding = new Padding(8)
+            };
+            page.Controls.Add(_congThucControl);
+            tabQuanLy.Controls.Add(page);
         }
 
         private void InitializeDashboardTab()
