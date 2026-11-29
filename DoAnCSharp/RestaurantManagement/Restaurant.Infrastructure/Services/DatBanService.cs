@@ -50,26 +50,12 @@ public sealed class DatBanService : IDatBanService
         await using var transaction = await _context.Database
             .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
 
-        // Loại các bàn có đặt chỗ đang hiệu lực giao với khoảng thời gian yêu cầu.
-        var reservedTableIds = await _context.DatBans
-            .Where(reservation =>
-                reservation.MaBan.HasValue &&
-                ActiveStatuses.Contains(reservation.TrangThai) &&
-                reservation.ThoiGianDen < end &&
-                reservation.ThoiGianKetThucDuKien > start)
-            .Select(reservation => reservation.MaBan!.Value)
-            .ToListAsync(cancellationToken);
-
-        // Chọn bàn còn trống có sức chứa vừa đủ để tránh dùng bàn quá lớn.
-        var table = await _context.BanAns
-            .AsNoTracking()
-            .Where(table =>
-                table.TrangThaiHoatDong &&
-                table.SoCho >= request.SoLuongKhach &&
-                !reservedTableIds.Contains(table.MaBan))
-            .OrderBy(table => table.SoCho)
-            .ThenBy(table => table.MaBan)
-            .FirstOrDefaultAsync(cancellationToken);
+        var table = await FindAvailableTableAsync(
+            start,
+            end,
+            request.SoLuongKhach,
+            request.MaBan,
+            cancellationToken);
 
         if (table is null)
         {
@@ -105,6 +91,83 @@ public sealed class DatBanService : IDatBanService
             reservation.SoLuongKhach,
             reservation.TrangThai,
             reservation.GhiChu);
+    }
+
+    public async Task<IReadOnlyList<DatBanTableOption>> GetAvailableTablesAsync(
+        DateTime thoiGianDen,
+        int soLuongKhach,
+        CancellationToken cancellationToken)
+    {
+        if (soLuongKhach <= 0)
+        {
+            throw new ArgumentException("Số lượng khách phải lớn hơn 0.");
+        }
+
+        var end = thoiGianDen.AddHours(2);
+        var reservedTableIds = await GetReservedTableIdsAsync(
+            thoiGianDen,
+            end,
+            cancellationToken);
+
+        return await (
+                from table in _context.BanAns.AsNoTracking()
+                join area in _context.KhuVucs.AsNoTracking()
+                    on table.MaKhuVuc equals area.MaKhuVuc
+                where table.TrangThaiHoatDong &&
+                      table.SoCho >= soLuongKhach &&
+                      !reservedTableIds.Contains(table.MaBan)
+                orderby table.SoCho, table.MaBan
+                select new DatBanTableOption(
+                    table.MaBan,
+                    table.TenBan,
+                    area.TenKhuVuc,
+                    table.SoCho))
+            .ToListAsync(cancellationToken);
+    }
+
+    private async Task<BanAn?> FindAvailableTableAsync(
+        DateTime start,
+        DateTime end,
+        int soLuongKhach,
+        int? requestedTableId,
+        CancellationToken cancellationToken)
+    {
+        var reservedTableIds = await GetReservedTableIdsAsync(
+            start,
+            end,
+            cancellationToken);
+
+        var query = _context.BanAns
+            .AsNoTracking()
+            .Where(table =>
+                table.TrangThaiHoatDong &&
+                table.SoCho >= soLuongKhach &&
+                !reservedTableIds.Contains(table.MaBan));
+
+        if (requestedTableId.HasValue)
+        {
+            query = query.Where(table => table.MaBan == requestedTableId.Value);
+        }
+
+        return await query
+            .OrderBy(table => table.SoCho)
+            .ThenBy(table => table.MaBan)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    private async Task<List<int>> GetReservedTableIdsAsync(
+        DateTime start,
+        DateTime end,
+        CancellationToken cancellationToken)
+    {
+        return await _context.DatBans
+            .Where(reservation =>
+                reservation.MaBan.HasValue &&
+                ActiveStatuses.Contains(reservation.TrangThai) &&
+                reservation.ThoiGianDen < end &&
+                reservation.ThoiGianKetThucDuKien > start)
+            .Select(reservation => reservation.MaBan!.Value)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<DatBanResponse>> GetByCustomerIdAsync(

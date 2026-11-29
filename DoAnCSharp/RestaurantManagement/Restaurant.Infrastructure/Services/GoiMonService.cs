@@ -919,11 +919,12 @@ public sealed class GoiMonService : IGoiMonService
         }
 
         var issueItems = recipe
-            .Select(item => new
+            .GroupBy(item => item.MaNguyenLieu)
+            .Select(group => new
             {
-                item.MaNguyenLieu,
-                item.TenNguyenLieu,
-                SoLuong = item.DinhLuong * detail.SoLuong
+                MaNguyenLieu = group.Key,
+                TenNguyenLieu = group.First().TenNguyenLieu,
+                SoLuong = group.Sum(item => item.DinhLuong) * detail.SoLuong
             })
             .ToList();
 

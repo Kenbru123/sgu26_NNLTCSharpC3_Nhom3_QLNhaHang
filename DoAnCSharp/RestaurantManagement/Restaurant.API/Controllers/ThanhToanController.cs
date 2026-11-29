@@ -47,6 +47,86 @@ public sealed class ThanhToanController : ControllerBase
 
     return Ok(revenue);
     }
+
+    [HttpGet("doanh-thu-theo-thang")]
+    [Authorize(Policy = "ManagementOnly")]
+    public async Task<ActionResult<IReadOnlyList<MonthlyRevenueDto>>> GetMonthlyRevenue(
+        [FromQuery] int year,
+        CancellationToken cancellationToken)
+    {
+        if (year is < 2000 or > 2100)
+        {
+            return BadRequest(new ProblemDetails { Title = "Năm báo cáo không hợp lệ." });
+        }
+
+        var startUtc = new DateTime(year, 1, 1).AddHours(-7);
+        var endUtc = startUtc.AddYears(1);
+        var revenue = await _context.HoaDons
+            .AsNoTracking()
+            .Where(invoice =>
+                invoice.TrangThaiThanhToan == "DaThanhToan" &&
+                invoice.ThoiGianThanhToan >= startUtc &&
+                invoice.ThoiGianThanhToan < endUtc)
+            .Select(invoice => new
+            {
+                invoice.ThoiGianThanhToan,
+                invoice.TongThanhToan
+            })
+            .ToListAsync(cancellationToken);
+
+        return Ok(revenue
+            .GroupBy(invoice => new
+            {
+                Year = invoice.ThoiGianThanhToan!.Value.AddHours(7).Year,
+                Month = invoice.ThoiGianThanhToan!.Value.AddHours(7).Month
+            })
+            .OrderBy(item => item.Key.Month)
+            .Select(item => new MonthlyRevenueDto(
+                item.Key.Year,
+                item.Key.Month,
+                item.Sum(invoice => invoice.TongThanhToan)))
+            .ToList());
+    }
+
+    [HttpGet("mon-ban-chay")]
+    [Authorize(Policy = "ManagementOnly")]
+    public async Task<ActionResult<IReadOnlyList<BestSellingDishDto>>> GetBestSellingDishes(
+        [FromQuery] int year,
+        [FromQuery] int month,
+        [FromQuery] int take = 10,
+        CancellationToken cancellationToken = default)
+    {
+        if (year is < 2000 or > 2100 || month is < 1 or > 12 || take is < 1 or > 100)
+        {
+            return BadRequest(new ProblemDetails { Title = "Tham số báo cáo không hợp lệ." });
+        }
+
+        var startUtc = new DateTime(year, month, 1).AddHours(-7);
+        var endUtc = startUtc.AddMonths(1);
+        var result = await (
+                from detail in _context.ChiTietDonHangs.AsNoTracking()
+                join order in _context.DonHangs.AsNoTracking()
+                    on detail.MaDonHang equals order.MaDonHang
+                join invoice in _context.HoaDons.AsNoTracking()
+                    on order.MaDonHang equals invoice.MaDonHang
+                join dish in _context.MonAns.AsNoTracking()
+                    on detail.MaMon equals dish.MaMon
+                where invoice.TrangThaiThanhToan == "DaThanhToan" &&
+                      invoice.ThoiGianThanhToan >= startUtc &&
+                      invoice.ThoiGianThanhToan < endUtc
+                group detail by new { dish.MaMon, dish.TenMon }
+                into dishGroup
+                orderby dishGroup.Sum(item => item.SoLuong) descending
+                select new BestSellingDishDto(
+                    dishGroup.Key.MaMon,
+                    dishGroup.Key.TenMon,
+                    dishGroup.Sum(item => item.SoLuong),
+                    dishGroup.Sum(item => item.SoLuong * item.DonGia)))
+            .Take(take)
+            .ToListAsync(cancellationToken);
+
+        return Ok(result);
+    }
     [HttpGet("don-hang/{orderId:int}")]
     public async Task<ActionResult<HoaDonDto>> GetInvoice(
         int orderId,

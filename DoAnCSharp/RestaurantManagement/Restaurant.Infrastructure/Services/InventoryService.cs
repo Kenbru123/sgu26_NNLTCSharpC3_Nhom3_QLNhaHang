@@ -367,6 +367,24 @@ public sealed class InventoryService : IInventoryService
             .Distinct()
             .ToArray();
 
+        if (request.ChiTiet.Any(item =>
+                item.MaNguyenLieu <= 0 || item.SoLuong <= 0))
+        {
+            throw new ArgumentException("Số lượng xuất kho không hợp lệ.");
+        }
+
+        var issueItems = request.ChiTiet
+            .GroupBy(item => item.MaNguyenLieu)
+            .Select(group => new
+            {
+                MaNguyenLieu = group.Key,
+                SoLuong = group.Sum(item => item.SoLuong)
+            })
+            .ToList();
+
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var ingredients = await _context.NguyenLieus
             .AsNoTracking()
             .Where(item => ingredientIds.Contains(item.MaNguyenLieu))
@@ -378,19 +396,8 @@ public sealed class InventoryService : IInventoryService
             throw new KeyNotFoundException("Một hoặc nhiều nguyên liệu không tồn tại.");
         }
 
-        foreach (var item in request.ChiTiet
-                     .GroupBy(item => item.MaNguyenLieu)
-                     .Select(group => new
-                     {
-                         MaNguyenLieu = group.Key,
-                         SoLuong = group.Sum(item => item.SoLuong)
-                     }))
+        foreach (var item in issueItems)
         {
-            if (item.MaNguyenLieu <= 0 || item.SoLuong <= 0)
-            {
-                throw new ArgumentException("Số lượng xuất kho không hợp lệ.");
-            }
-
             var available = await GetAvailableQuantityAsync(
                 item.MaNguyenLieu,
                 cancellationToken);
@@ -416,7 +423,7 @@ public sealed class InventoryService : IInventoryService
         _context.PhieuXuatKhos.Add(receipt);
         await _context.SaveChangesAsync(cancellationToken);
 
-        foreach (var item in request.ChiTiet)
+        foreach (var item in issueItems)
         {
             _context.ChiTietPhieuXuats.Add(new ChiTietPhieuXuat
             {
@@ -427,6 +434,7 @@ public sealed class InventoryService : IInventoryService
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await BuildIssueDtoAsync(receipt.MaPhieuXuat, cancellationToken);
     }
 

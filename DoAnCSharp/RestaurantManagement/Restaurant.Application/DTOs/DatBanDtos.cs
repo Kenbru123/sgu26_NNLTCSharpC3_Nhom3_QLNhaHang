@@ -11,9 +11,18 @@ public sealed record CreateDatBanRequest
     [Range(1, 100)]
     public int SoLuongKhach { get; init; }
 
+    [Range(1, int.MaxValue)]
+    public int? MaBan { get; init; }
+
     [StringLength(500)]
     public string? GhiChu { get; init; }
 }
+
+public sealed record DatBanTableOption(
+    int MaBan,
+    string TenBan,
+    string TenKhuVuc,
+    int SoCho);
 
 // Thông tin lịch sử đặt bàn dành cho chính khách hàng tạo yêu cầu.
 public sealed record DatBanResponse(

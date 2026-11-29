@@ -19,6 +19,26 @@ public sealed class DatBanController : ControllerBase
         _datBanService = datBanService;
     }
 
+    [HttpGet("ban-trong")]
+    [Authorize(Roles = "KhachHang")]
+    public async Task<ActionResult<IReadOnlyList<DatBanTableOption>>> GetAvailableTables(
+        [FromQuery] DateTime thoiGianDen,
+        [FromQuery] int soLuongKhach,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return Ok(await _datBanService.GetAvailableTablesAsync(
+                thoiGianDen,
+                soLuongKhach,
+                cancellationToken));
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new ProblemDetails { Title = exception.Message });
+        }
+    }
+
     [HttpGet("cua-toi")]
     [Authorize(Roles = "KhachHang")]
     public async Task<ActionResult<IReadOnlyList<DatBanResponse>>> GetMyReservations(

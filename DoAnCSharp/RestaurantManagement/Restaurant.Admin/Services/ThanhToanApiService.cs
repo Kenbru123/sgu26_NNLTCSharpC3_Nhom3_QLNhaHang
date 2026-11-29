@@ -24,6 +24,12 @@ public sealed class ThanhToanApiService
     // Lấy doanh thu hôm nay từ các hóa đơn đã thanh toán.
     public Task<decimal> GetTodayRevenueAsync() =>
         GetAsync<decimal>("api/thanh-toan/doanh-thu-hom-nay");
+
+    public Task<List<MonthlyRevenueDto>> GetMonthlyRevenueAsync(int year) =>
+        GetAsync<List<MonthlyRevenueDto>>($"api/thanh-toan/doanh-thu-theo-thang?year={year}");
+
+    public Task<List<BestSellingDishDto>> GetBestSellingDishesAsync(int year, int month) =>
+        GetAsync<List<BestSellingDishDto>>($"api/thanh-toan/mon-ban-chay?year={year}&month={month}&take=10");
     public Task<HoaDonDto> CreateOrUpdateInvoiceAsync(int orderId, PaymentInvoiceRequest request) =>
         SendAsync<HoaDonDto>(HttpMethod.Post, $"api/thanh-toan/don-hang/{orderId}", request);
 
