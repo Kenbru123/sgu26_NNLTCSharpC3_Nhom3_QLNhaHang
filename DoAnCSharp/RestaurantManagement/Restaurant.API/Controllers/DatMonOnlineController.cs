@@ -109,7 +109,7 @@ public sealed class OnlineOrdersController : ControllerBase
     }
 
     [HttpGet("cua-toi")]
-    [Authorize]
+    [Authorize(Roles = "KhachHang")]
     public async Task<ActionResult<IReadOnlyList<OnlineOrderResponse>>> GetMyOrders(
         CancellationToken cancellationToken)
     {

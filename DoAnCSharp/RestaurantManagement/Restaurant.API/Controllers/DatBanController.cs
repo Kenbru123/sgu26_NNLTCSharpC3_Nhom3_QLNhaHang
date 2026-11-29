@@ -20,6 +20,7 @@ public sealed class DatBanController : ControllerBase
     }
 
     [HttpGet("cua-toi")]
+    [Authorize(Roles = "KhachHang")]
     public async Task<ActionResult<IReadOnlyList<DatBanResponse>>> GetMyReservations(
         CancellationToken cancellationToken)
     {
