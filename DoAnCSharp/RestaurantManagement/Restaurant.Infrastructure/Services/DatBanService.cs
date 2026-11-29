@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Application.DTOs;
 using Restaurant.Application.Interfaces;
@@ -46,6 +47,9 @@ public sealed class DatBanService : IDatBanService
             throw new KeyNotFoundException("Không tìm thấy thông tin khách hàng.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         // Loại các bàn có đặt chỗ đang hiệu lực giao với khoảng thời gian yêu cầu.
         var reservedTableIds = await _context.DatBans
             .Where(reservation =>
@@ -89,6 +93,7 @@ public sealed class DatBanService : IDatBanService
 
         _context.DatBans.Add(reservation);
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return new DatBanResponse(
             reservation.MaDatBan,
