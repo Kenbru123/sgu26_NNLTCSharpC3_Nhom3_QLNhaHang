@@ -123,6 +123,11 @@ public sealed class FoodService : IFoodService
         CreateFoodRequest request,
         CancellationToken cancellationToken)
     {
+        if (request.MaDanhMuc <= 0 || request.DonGia <= 0)
+        {
+            throw new ArgumentException("Danh mục và giá món phải lớn hơn 0.");
+        }
+
         var categoryExists = await _context.DanhMucMons.AnyAsync(
             category => category.MaDanhMuc == request.MaDanhMuc &&
                         category.TrangThai,
@@ -152,6 +157,11 @@ public sealed class FoodService : IFoodService
         UpdateFoodRequest request,
         CancellationToken cancellationToken)
     {
+        if (id <= 0 || request.MaDanhMuc <= 0 || request.DonGia <= 0)
+        {
+            throw new ArgumentException("Mã món, danh mục và giá món phải lớn hơn 0.");
+        }
+
         var food = await _context.MonAns
             .SingleOrDefaultAsync(item => item.MaMon == id, cancellationToken);
         if (food is null)

@@ -52,6 +52,11 @@ public sealed class PaymentService : IPaymentService
         PaymentInvoiceRequest request,
         CancellationToken cancellationToken)
     {
+        if (orderId <= 0 || employeeId <= 0)
+        {
+            throw new ArgumentException("Mã đơn hàng và nhân viên phải lớn hơn 0.");
+        }
+
         if (string.IsNullOrWhiteSpace(request.PhuongThucThanhToan))
         {
             throw new ArgumentException("Vui lòng chọn phương thức thanh toán.");

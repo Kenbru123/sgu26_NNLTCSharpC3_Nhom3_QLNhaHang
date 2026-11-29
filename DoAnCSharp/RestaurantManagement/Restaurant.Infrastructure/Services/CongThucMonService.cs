@@ -27,7 +27,7 @@ public sealed class CongThucMonService : ICongThucMonService
         CreateCongThucMonRequest request,
         CancellationToken cancellationToken)
     {
-        if (request.DinhLuong <= 0)
+        if (request.MaMon <= 0 || request.MaNguyenLieu <= 0 || request.DinhLuong <= 0)
         {
             throw new ArgumentException("Định lượng phải lớn hơn 0.");
         }
@@ -77,7 +77,7 @@ public sealed class CongThucMonService : ICongThucMonService
         UpdateCongThucMonRequest request,
         CancellationToken cancellationToken)
     {
-        if (request.DinhLuong <= 0)
+        if (maMon <= 0 || maNguyenLieu <= 0 || request.DinhLuong <= 0)
         {
             throw new ArgumentException("Định lượng phải lớn hơn 0.");
         }

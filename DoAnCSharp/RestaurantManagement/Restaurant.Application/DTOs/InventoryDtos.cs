@@ -40,9 +40,9 @@ public sealed record UpdateNguyenLieuRequest
 }
 
 public sealed record NguyenLieuItemRequest(
-    int MaNguyenLieu,
-    decimal SoLuong,
-    decimal DonGia);
+    [property: Range(1, int.MaxValue)] int MaNguyenLieu,
+    [property: Range(typeof(decimal), "0.000001", "999999999")] decimal SoLuong,
+    [property: Range(typeof(decimal), "0", "999999999")] decimal DonGia);
 
 public sealed record CreatePhieuNhapRequest
 {
@@ -64,8 +64,10 @@ public sealed record CreatePhieuXuatRequest
     [MinLength(1)]
     public required IReadOnlyList<NguyenLieuItemRequest> ChiTiet { get; init; }
 
+    [Range(1, int.MaxValue)]
     public int? MaChiTietDonHang { get; init; }
 
+    [Range(1, int.MaxValue)]
     public int? MaNhanVien { get; init; }
 
     [StringLength(500)]
