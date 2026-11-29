@@ -148,6 +148,20 @@ public sealed class OnlineOrderService : IOnlineOrderService
             throw new InvalidOperationException("Chỉ đơn đang chờ xác nhận mới được xác nhận hoặc hủy.");
         }
 
+        if (status == "DaHuy")
+        {
+            var invoice = await _context.HoaDons
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    item => item.MaDonHang == id,
+                    cancellationToken);
+            if (invoice?.TrangThaiThanhToan == "DaThanhToan")
+            {
+                throw new InvalidOperationException(
+                    "Đơn online đã thanh toán, không thể hủy khi chưa có quy trình hoàn tiền.");
+            }
+        }
+
         order.TrangThaiDon = status;
         await _context.SaveChangesAsync(cancellationToken);
         return await GetByIdAsync(id, cancellationToken);

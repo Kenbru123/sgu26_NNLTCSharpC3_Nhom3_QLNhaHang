@@ -115,6 +115,11 @@ public sealed class PaymentService : IPaymentService
                 item => item.MaDonHang == orderId,
                 cancellationToken);
 
+        if (invoice?.TrangThaiThanhToan == "DaThanhToan")
+        {
+            throw new InvalidOperationException("Đơn hàng đã được thanh toán, không thể thanh toán lần nữa.");
+        }
+
         if (invoice is null)
         {
             invoice = new HoaDon
