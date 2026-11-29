@@ -8,6 +8,7 @@ public sealed class DashboardControl : UserControl
 {
     private readonly OnlineOrderApiService _onlineOrderApiService = new();
     private readonly DatBanApiService _datBanApiService = new();
+    private readonly ThanhToanApiService _thanhToanApiService = new();
     private readonly BanAnApiService _banAnApiService = new();
     private readonly KhoApiService _khoApiService = new();
     private readonly GoiMonApiService _goiMonApiService = new();
@@ -62,7 +63,24 @@ public sealed class DashboardControl : UserControl
 
             var todayOnline = online.Where(item => item.ThoiGianTao.LocalDateTime.Date == today).ToList();
             var todayOrders = orders.Where(item => item.ThoiGianTao.Date == today).ToList();
-            _lblDoanhThu.Text = (todayOnline.Sum(item => item.TongTien) + todayOrders.Sum(item => item.TongTien)).ToString("N0") + " đ";
+            // Doanh thu chỉ tính từ các hóa đơn đã thanh toán.
+        if (ApiSession.IsManager)
+        {
+        try
+        {
+        var doanhThu = await _thanhToanApiService.GetTodayRevenueAsync();
+        _lblDoanhThu.Text = $"{doanhThu:N0} đ";
+        }
+        catch (HttpRequestException)
+        {
+        _lblDoanhThu.Text = "Lỗi tải doanh thu";
+        }
+        }
+        else
+        {
+                // Nhân viên không có quyền xem doanh thu.
+            _lblDoanhThu.Text = "—";
+        }
             _lblDonHang.Text = (todayOnline.Count + todayOrders.Count).ToString("N0");
             _lblChoXuLy.Text = online.Count(item => item.TrangThaiDon == "ChoXacNhan").ToString("N0");
             _lblDatBan.Text = bookings.Count(item => item.TrangThai == "ChoXacNhan").ToString("N0");

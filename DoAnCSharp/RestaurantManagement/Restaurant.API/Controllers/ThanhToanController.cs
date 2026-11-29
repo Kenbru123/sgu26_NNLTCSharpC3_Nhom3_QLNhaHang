@@ -25,7 +25,28 @@ public sealed class ThanhToanController : ControllerBase
         _paymentService = paymentService;
         _context = context;
     }
+    [HttpGet("doanh-thu-hom-nay")]
+    [Authorize(Policy = "ManagementOnly")]
+    public async Task<ActionResult<decimal>> GetTodayRevenue(
+    CancellationToken cancellationToken)
+    {
+    // Xác định ngày hiện tại theo múi giờ Việt Nam (UTC+7).
+    var todayVietnam = DateTime.UtcNow.AddHours(7).Date;
+    var startUtc = todayVietnam.AddHours(-7);
+    var endUtc = startUtc.AddDays(1);
 
+    // Chỉ tính hóa đơn thực sự đã thanh toán.
+    var revenue = await _context.HoaDons
+        .AsNoTracking()
+        .Where(invoice =>
+            invoice.TrangThaiThanhToan == "DaThanhToan" &&
+            invoice.ThoiGianThanhToan >= startUtc &&
+            invoice.ThoiGianThanhToan < endUtc)
+        .SumAsync(invoice => (decimal?)invoice.TongThanhToan,
+            cancellationToken) ?? 0m;
+
+    return Ok(revenue);
+    }
     [HttpGet("don-hang/{orderId:int}")]
     public async Task<ActionResult<HoaDonDto>> GetInvoice(
         int orderId,

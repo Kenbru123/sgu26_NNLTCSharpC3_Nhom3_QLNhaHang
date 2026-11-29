@@ -21,7 +21,9 @@ public sealed class ThanhToanApiService
 
     public Task<HoaDonDto?> GetInvoiceAsync(int orderId) =>
         GetAsync<HoaDonDto?>($"api/thanh-toan/don-hang/{orderId}");
-
+    // Lấy doanh thu hôm nay từ các hóa đơn đã thanh toán.
+    public Task<decimal> GetTodayRevenueAsync() =>
+        GetAsync<decimal>("api/thanh-toan/doanh-thu-hom-nay");
     public Task<HoaDonDto> CreateOrUpdateInvoiceAsync(int orderId, PaymentInvoiceRequest request) =>
         SendAsync<HoaDonDto>(HttpMethod.Post, $"api/thanh-toan/don-hang/{orderId}", request);
 
