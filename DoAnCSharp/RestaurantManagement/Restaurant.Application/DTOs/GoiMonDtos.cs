@@ -69,12 +69,12 @@ public sealed record TaoPhieuGoiMonRequest(int MaBan, string? GhiChu);
 public sealed record CapNhatPhieuGoiMonRequest(string? GhiChu);
 
 public sealed record ThemMonVaoPhieuRequest(
-    [property: Range(1, int.MaxValue)] int MaMon,
-    [property: Range(1, int.MaxValue)] int SoLuong,
+    [param: Range(1, int.MaxValue)] int MaMon,
+    [param: Range(1, int.MaxValue)] int SoLuong,
     string? GhiChuMon);
 
 public sealed record CapNhatSoLuongMonRequest(
-    [property: Range(1, int.MaxValue)] int SoLuong);
+    [param: Range(1, int.MaxValue)] int SoLuong);
 
 public sealed record CapNhatTrangThaiPhieuRequest(
     string TrangThaiDon,
@@ -82,6 +82,6 @@ public sealed record CapNhatTrangThaiPhieuRequest(
 
 public sealed record ThanhToanPhieuRequest(
     string PhuongThucThanhToan,
-    [property: Range(typeof(decimal), "0", "100")] decimal TyLeVAT);
+    [param: Range(typeof(decimal), "0", "100")] decimal TyLeVAT);
 
 public sealed record CapNhatTrangThaiMonRequest(string TrangThaiCheBien);

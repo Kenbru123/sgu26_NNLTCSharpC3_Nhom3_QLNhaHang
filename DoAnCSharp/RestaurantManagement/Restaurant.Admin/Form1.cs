@@ -1,5 +1,6 @@
 using Restaurant.Admin.Services;
 using Restaurant.Application.DTOs;
+using Restaurant.Admin.Controls;
 using Restaurant.Application.DTOs.Account;
 
 namespace Restaurant.Admin
@@ -36,7 +37,7 @@ namespace Restaurant.Admin
         private readonly TextBox txtTenMon = new();
         private readonly TextBox txtMoTaMon = new();
         private readonly TextBox txtHinhAnhMon = new();
-        private readonly NumericUpDown nudDonGiaMon = new();
+        private readonly CompactNumericUpDown nudDonGiaMon = new();
         private readonly ComboBox cmbDanhMucMon = new();
         private readonly TextBox txtTenDanhMuc = new();
         private readonly TextBox txtMoTaDanhMuc = new();
@@ -51,7 +52,7 @@ namespace Restaurant.Admin
         private readonly DataGridView dgvKhoPhieu = new();
         private readonly TextBox txtKhoTenNguyenLieu = new();
         private readonly TextBox txtKhoDonViTinh = new();
-        private readonly NumericUpDown nudKhoMucTonToiThieu = new();
+        private readonly CompactNumericUpDown nudKhoMucTonToiThieu = new();
         private readonly Button btnKhoThemNguyenLieu = new();
         private readonly DataGridView dgvThanhToan = new();
         private readonly DataGridView dgvDonOnline = new();
@@ -61,15 +62,15 @@ namespace Restaurant.Admin
         private readonly Button btnHuyDonOnline = new();
         private readonly Button btnXemChiTietDonOnline = new();
         private readonly TextBox txtKhoMaNguyenLieuNhap = new();
-        private readonly NumericUpDown nudKhoSoLuongNhap = new();
-        private readonly NumericUpDown nudKhoDonGiaNhap = new();
+        private readonly CompactNumericUpDown nudKhoSoLuongNhap = new();
+        private readonly CompactNumericUpDown nudKhoDonGiaNhap = new();
         private readonly TextBox txtKhoGhiChuNhap = new();
         private readonly Button btnKhoNhapNhanh = new();
         private readonly TextBox txtKhoMaNguyenLieuXuat = new();
-        private readonly NumericUpDown nudKhoSoLuongXuat = new();
+        private readonly CompactNumericUpDown nudKhoSoLuongXuat = new();
         private readonly ComboBox cmbKhoLoaiXuat = new();
-        private readonly NumericUpDown nudKhoMaChiTietDonHang = new();
-        private readonly NumericUpDown nudKhoMaNhanVienXuat = new();
+        private readonly CompactNumericUpDown nudKhoMaChiTietDonHang = new();
+        private readonly CompactNumericUpDown nudKhoMaNhanVienXuat = new();
         private readonly TextBox txtKhoLyDoXuat = new();
         private readonly TextBox txtKhoGhiChuXuat = new();
         private readonly Button btnKhoXuatNhanh = new();
@@ -97,6 +98,11 @@ namespace Restaurant.Admin
         private readonly DateTimePicker dtpTaiKhoanNgaySinh = new();
         private readonly ComboBox cmbTaiKhoanVaiTro = new();
         private readonly Button btnTaiKhoanThem = new();
+        private readonly Button btnTaiKhoanCapNhat = new();
+        private readonly Button btnTaiKhoanDatLaiMatKhau = new();
+        private readonly Button btnTaiKhoanDoiTrangThai = new();
+        private readonly Button btnTaiKhoanLamMoi = new();
+        private EmployeeAccountResponse? _selectedEmployeeAccount;
         private bool _loadingBanAn;
         private bool _loadingBanFilters;
 
@@ -220,6 +226,7 @@ namespace Restaurant.Admin
                 {
                     numericUpDown.MinimumSize = new Size(0, 30);
                     numericUpDown.Margin = new Padding(4, 3, 4, 3);
+                    ConfigureNonNegativeNumericInput(numericUpDown);
                 }
                 else if (control is DataGridView grid)
                 {
@@ -250,6 +257,136 @@ namespace Restaurant.Admin
                     groupBox.Padding = new Padding(10, 24, 10, 10);
                 }
             }
+        }
+
+        private void dgvTaiKhoanNhanVien_SelectionChanged(object? sender, EventArgs e)
+        {
+            _selectedEmployeeAccount = dgvTaiKhoanNhanVien.CurrentRow?.DataBoundItem as EmployeeAccountResponse;
+            var selected = _selectedEmployeeAccount;
+            btnTaiKhoanCapNhat.Enabled = selected is not null;
+            btnTaiKhoanDatLaiMatKhau.Enabled = selected is not null;
+            btnTaiKhoanDoiTrangThai.Enabled = selected is not null;
+            if (selected is null)
+            {
+                return;
+            }
+
+            txtTaiKhoanUsername.Text = selected.UserName;
+            txtTaiKhoanUsername.ReadOnly = true;
+            txtTaiKhoanHoTen.Text = selected.FullName;
+            txtTaiKhoanSoDienThoai.Text = selected.PhoneNumber ?? string.Empty;
+            dtpTaiKhoanNgaySinh.Checked = selected.BirthDate.HasValue;
+            if (selected.BirthDate is DateOnly birthDate)
+            {
+                dtpTaiKhoanNgaySinh.Value = birthDate.ToDateTime(TimeOnly.MinValue);
+            }
+
+            cmbTaiKhoanVaiTro.SelectedItem = selected.RoleName;
+            btnTaiKhoanDoiTrangThai.Text = selected.IsActive ? "Khóa tài khoản" : "Mở khóa tài khoản";
+        }
+
+        private async Task UpdateSelectedEmployeeProfileAsync()
+        {
+            if (_selectedEmployeeAccount is null)
+            {
+                return;
+            }
+
+            try
+            {
+                await _accountApiService.UpdateProfileAsync(_selectedEmployeeAccount.AccountId, new UpdateEmployeeProfileRequest
+                {
+                    FullName = txtTaiKhoanHoTen.Text.Trim(),
+                    PhoneNumber = string.IsNullOrWhiteSpace(txtTaiKhoanSoDienThoai.Text) ? null : txtTaiKhoanSoDienThoai.Text.Trim(),
+                    BirthDate = dtpTaiKhoanNgaySinh.Checked ? DateOnly.FromDateTime(dtpTaiKhoanNgaySinh.Value) : null
+                });
+                await _accountApiService.UpdateRoleAsync(_selectedEmployeeAccount.AccountId, new UpdateRoleRequest
+                {
+                    RoleName = cmbTaiKhoanVaiTro.SelectedItem?.ToString() ?? "NhanVien"
+                });
+                await LoadEmployeeAccountsAsync();
+                MessageBox.Show("Đã cập nhật tài khoản.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show(exception.Message, "Không thể cập nhật tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async Task ResetSelectedEmployeePasswordAsync()
+        {
+            if (_selectedEmployeeAccount is null)
+            {
+                return;
+            }
+
+            using var dialog = new Form
+            {
+                Text = "Đặt lại mật khẩu",
+                Size = new Size(360, 145),
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MaximizeBox = false,
+                MinimizeBox = false
+            };
+            var password = new TextBox { UseSystemPasswordChar = true, Location = new Point(20, 20), Width = 300 };
+            var save = new Button { Text = "Lưu", DialogResult = DialogResult.OK, Location = new Point(150, 62), Width = 80 };
+            var cancel = new Button { Text = "Hủy", DialogResult = DialogResult.Cancel, Location = new Point(240, 62), Width = 80 };
+            dialog.Controls.AddRange([password, save, cancel]);
+            dialog.AcceptButton = save;
+            dialog.CancelButton = cancel;
+            if (dialog.ShowDialog(this) != DialogResult.OK || string.IsNullOrWhiteSpace(password.Text))
+            {
+                return;
+            }
+
+            try
+            {
+                await _accountApiService.ChangePasswordAsync(_selectedEmployeeAccount.AccountId, new ChangePasswordRequest { NewPassword = password.Text });
+                MessageBox.Show("Đã đặt lại mật khẩu.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show(exception.Message, "Không thể đặt lại mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async Task ToggleSelectedEmployeeStatusAsync()
+        {
+            if (_selectedEmployeeAccount is null)
+            {
+                return;
+            }
+
+            try
+            {
+                await _accountApiService.UpdateStatusAsync(_selectedEmployeeAccount.AccountId, new UpdateAccountStatusRequest
+                {
+                    IsActive = !_selectedEmployeeAccount.IsActive
+                });
+                await LoadEmployeeAccountsAsync();
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show(exception.Message, "Không thể cập nhật trạng thái", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ResetEmployeeAccountEditor()
+        {
+            _selectedEmployeeAccount = null;
+            dgvTaiKhoanNhanVien.ClearSelection();
+            txtTaiKhoanUsername.Clear();
+            txtTaiKhoanUsername.ReadOnly = false;
+            txtTaiKhoanPassword.Clear();
+            txtTaiKhoanHoTen.Clear();
+            txtTaiKhoanSoDienThoai.Clear();
+            dtpTaiKhoanNgaySinh.Checked = false;
+            cmbTaiKhoanVaiTro.SelectedIndex = 0;
+            btnTaiKhoanCapNhat.Enabled = false;
+            btnTaiKhoanDatLaiMatKhau.Enabled = false;
+            btnTaiKhoanDoiTrangThai.Enabled = false;
+            btnTaiKhoanDoiTrangThai.Text = "Bật/tắt tài khoản";
         }
 
         private static IEnumerable<Control> GetAllControls(Control parent)
@@ -879,43 +1016,83 @@ namespace Restaurant.Admin
             };
             var movementPage = new TabPage("Nhập / xuất kho")
             {
-                Padding = new Padding(12)
+                Padding = new Padding(12),
+                AutoScroll = true
             };
             khoTabs.TabPages.Add(overviewPage);
             khoTabs.TabPages.Add(movementPage);
             panel.Controls.Add(khoTabs);
 
+            var movementRoot = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 4,
+                Padding = new Padding(0)
+            };
+            movementRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 420));
+            movementRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
+            movementRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            movementRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
+            movementPage.Controls.Add(movementRoot);
+
+            var movementEditors = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 2,
+                Padding = new Padding(0, 0, 0, 8)
+            };
+            movementEditors.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            movementEditors.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            movementEditors.RowStyles.Add(new RowStyle(SizeType.Absolute, 210));
+            movementEditors.RowStyles.Add(new RowStyle(SizeType.Absolute, 210));
+            movementRoot.Controls.Add(movementEditors, 0, 0);
+
             var grpThemNguyenLieu = new GroupBox
             {
                 Text = "Thêm nguyên liệu",
-                Dock = DockStyle.Top,
-                Height = 86,
+                Dock = DockStyle.Fill,
                 Font = new Font("Segoe UI", 10, FontStyle.Bold)
             };
-            overviewPage.Controls.Add(grpThemNguyenLieu);
+            movementEditors.Controls.Add(grpThemNguyenLieu, 0, 0);
 
-            grpThemNguyenLieu.Controls.Add(new Label { Text = "Tên nguyên liệu", AutoSize = true, Location = new Point(12, 30) });
-            txtKhoTenNguyenLieu.Location = new Point(115, 26);
-            txtKhoTenNguyenLieu.Size = new Size(220, 26);
-            grpThemNguyenLieu.Controls.Add(txtKhoTenNguyenLieu);
+            var nhapInner = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                RowCount = 2,
+                Padding = new Padding(8, 28, 8, 8)
+            };
+            nhapInner.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            nhapInner.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
+            nhapInner.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            nhapInner.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
+            nhapInner.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            nhapInner.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            grpThemNguyenLieu.Controls.Add(nhapInner);
 
-            grpThemNguyenLieu.Controls.Add(new Label { Text = "ĐVT", AutoSize = true, Location = new Point(355, 30) });
-            txtKhoDonViTinh.Location = new Point(395, 26);
-            txtKhoDonViTinh.Size = new Size(90, 26);
-            grpThemNguyenLieu.Controls.Add(txtKhoDonViTinh);
+            nhapInner.Controls.Add(CreateWarehouseLabel("Tên nguyên liệu"), 0, 0);
+            txtKhoTenNguyenLieu.Dock = DockStyle.Fill;
+            nhapInner.Controls.Add(txtKhoTenNguyenLieu, 1, 0);
+            nhapInner.Controls.Add(CreateWarehouseLabel("ĐVT"), 2, 0);
+            txtKhoDonViTinh.Dock = DockStyle.Fill;
+            nhapInner.Controls.Add(txtKhoDonViTinh, 3, 0);
 
-            grpThemNguyenLieu.Controls.Add(new Label { Text = "Tồn tối thiểu", AutoSize = true, Location = new Point(505, 30) });
-            nudKhoMucTonToiThieu.Location = new Point(595, 26);
-            nudKhoMucTonToiThieu.Size = new Size(100, 26);
+            nhapInner.Controls.Add(CreateWarehouseLabel("Tồn tối thiểu"), 0, 1);
+            nudKhoMucTonToiThieu.Dock = DockStyle.Fill;
             nudKhoMucTonToiThieu.DecimalPlaces = 2;
+            nudKhoMucTonToiThieu.Minimum = 0;
             nudKhoMucTonToiThieu.Maximum = 999999999;
-            grpThemNguyenLieu.Controls.Add(nudKhoMucTonToiThieu);
+            ConfigureNonNegativeNumericInput(nudKhoMucTonToiThieu);
+            nhapInner.Controls.Add(nudKhoMucTonToiThieu, 1, 1);
 
             btnKhoThemNguyenLieu.Text = "Thêm nguyên liệu";
-            btnKhoThemNguyenLieu.Size = new Size(145, 32);
-            btnKhoThemNguyenLieu.Location = new Point(720, 24);
+            btnKhoThemNguyenLieu.AutoSize = true;
+            btnKhoThemNguyenLieu.Anchor = AnchorStyles.Left;
             btnKhoThemNguyenLieu.Click += async (_, _) => await CreateIngredientAsync();
-            grpThemNguyenLieu.Controls.Add(btnKhoThemNguyenLieu);
+            nhapInner.Controls.Add(btnKhoThemNguyenLieu, 2, 1);
+            nhapInner.SetColumnSpan(btnKhoThemNguyenLieu, 2);
 
             var lblKho = new Label
             {
@@ -935,8 +1112,8 @@ namespace Restaurant.Admin
             dgvKhoData.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.MaNguyenLieu), HeaderText = "Mã", Width = 60 });
             dgvKhoData.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.TenNguyenLieu), HeaderText = "Tên nguyên liệu", Width = 220 });
             dgvKhoData.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.DonViTinh), HeaderText = "ĐVT", Width = 80 });
-            dgvKhoData.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.MucTonToiThieu), HeaderText = "Tối thiểu", Width = 110, DefaultCellStyle = new DataGridViewCellStyle { Format = "N2" } });
-            dgvKhoData.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.TonKho), HeaderText = "Tồn kho", Width = 110, DefaultCellStyle = new DataGridViewCellStyle { Format = "N2" } });
+            dgvKhoData.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.MucTonToiThieu), HeaderText = "Tối thiểu", Width = 110, DefaultCellStyle = new DataGridViewCellStyle { Format = "0.##" } });
+            dgvKhoData.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.TonKho), HeaderText = "Tồn kho", Width = 110, DefaultCellStyle = new DataGridViewCellStyle { Format = "0.##" } });
             dgvKhoData.Columns.Add(new DataGridViewCheckBoxColumn { DataPropertyName = nameof(NguyenLieuDto.TrangThai), HeaderText = "Hoạt động", Width = 100 });
             dgvKhoData.SelectionChanged += (_, _) =>
             {
@@ -968,19 +1145,19 @@ namespace Restaurant.Admin
             dgvKhoLowStock.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.MaNguyenLieu), HeaderText = "Mã", Width = 60 });
             dgvKhoLowStock.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.TenNguyenLieu), HeaderText = "Tên nguyên liệu", Width = 220 });
             dgvKhoLowStock.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.DonViTinh), HeaderText = "ĐVT", Width = 80 });
-            dgvKhoLowStock.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.MucTonToiThieu), HeaderText = "Tối thiểu", Width = 110, DefaultCellStyle = new DataGridViewCellStyle { Format = "N2" } });
-            dgvKhoLowStock.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.TonKho), HeaderText = "Tồn kho", Width = 110, DefaultCellStyle = new DataGridViewCellStyle { Format = "N2" } });
+            dgvKhoLowStock.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.MucTonToiThieu), HeaderText = "Tối thiểu", Width = 110, DefaultCellStyle = new DataGridViewCellStyle { Format = "0.##" } });
+            dgvKhoLowStock.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(NguyenLieuDto.TonKho), HeaderText = "Tồn kho", Width = 110, DefaultCellStyle = new DataGridViewCellStyle { Format = "0.##" } });
             overviewPage.Controls.Add(dgvKhoLowStock);
 
             var grpNhapNhanh = new GroupBox
             {
-                Text = "Nhập kho nhanh",
-                Location = new Point(12, 12),
-                Size = new Size(450, 180),
+                Text = "Nhập kho",
+                Dock = DockStyle.Fill,
                 Font = new Font("Segoe UI", 10, FontStyle.Bold),
                 Padding = new Padding(12, 28, 12, 10)
             };
-            movementPage.Controls.Add(grpNhapNhanh);
+            movementEditors.Controls.Add(grpNhapNhanh, 0, 1);
+            movementEditors.SetColumnSpan(grpNhapNhanh, 2);
 
             var nhapLayout = new TableLayoutPanel
             {
@@ -989,10 +1166,10 @@ namespace Restaurant.Admin
                 RowCount = 3,
                 Padding = new Padding(0)
             };
-            nhapLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 68));
-            nhapLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            nhapLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76));
-            nhapLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            nhapLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            nhapLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
+            nhapLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            nhapLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
             nhapLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
             nhapLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
             nhapLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -1007,6 +1184,7 @@ namespace Restaurant.Admin
             nudKhoSoLuongNhap.Minimum = 1;
             nudKhoSoLuongNhap.Maximum = 999999;
             nudKhoSoLuongNhap.Value = 1;
+            ConfigureNonNegativeNumericInput(nudKhoSoLuongNhap);
             nhapLayout.Controls.Add(nudKhoSoLuongNhap, 3, 0);
 
             nhapLayout.Controls.Add(CreateWarehouseLabel("Đơn giá"), 0, 1);
@@ -1015,6 +1193,7 @@ namespace Restaurant.Admin
             nudKhoDonGiaNhap.Minimum = 0;
             nudKhoDonGiaNhap.Maximum = 999999999;
             nudKhoDonGiaNhap.Value = 0;
+            ConfigureNonNegativeNumericInput(nudKhoDonGiaNhap);
             nhapLayout.Controls.Add(nudKhoDonGiaNhap, 1, 1);
             nhapLayout.Controls.Add(CreateWarehouseLabel("Ghi chú"), 2, 1);
             txtKhoGhiChuNhap.Dock = DockStyle.Fill;
@@ -1038,12 +1217,11 @@ namespace Restaurant.Admin
             var grpXuatNhanh = new GroupBox
             {
                 Text = "Xuất kho nhanh",
-                Location = new Point(474, 12),
-                Size = new Size(468, 180),
+                Dock = DockStyle.Fill,
                 Font = new Font("Segoe UI", 10, FontStyle.Bold),
                 Padding = new Padding(12, 28, 12, 10)
             };
-            movementPage.Controls.Add(grpXuatNhanh);
+            movementEditors.Controls.Add(grpXuatNhanh, 1, 0);
 
             var xuatLayout = new TableLayoutPanel
             {
@@ -1052,12 +1230,12 @@ namespace Restaurant.Admin
                 RowCount = 4,
                 Padding = new Padding(0)
             };
-            xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58));
-            xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
-            xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 64));
-            xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33));
-            xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 42));
+            xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34));
+            xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+            xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            xuatLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36));
             xuatLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
             xuatLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
             xuatLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
@@ -1073,6 +1251,7 @@ namespace Restaurant.Admin
             nudKhoSoLuongXuat.Minimum = 1;
             nudKhoSoLuongXuat.Maximum = 999999;
             nudKhoSoLuongXuat.Value = 1;
+            ConfigureNonNegativeNumericInput(nudKhoSoLuongXuat);
             xuatLayout.Controls.Add(nudKhoSoLuongXuat, 3, 0);
             xuatLayout.Controls.Add(CreateWarehouseLabel("Loại"), 4, 0);
             cmbKhoLoaiXuat.Dock = DockStyle.Fill;
@@ -1087,6 +1266,7 @@ namespace Restaurant.Admin
             nudKhoMaChiTietDonHang.Minimum = 0;
             nudKhoMaChiTietDonHang.Maximum = 999999;
             nudKhoMaChiTietDonHang.Value = 0;
+            ConfigureNonNegativeNumericInput(nudKhoMaChiTietDonHang);
             xuatLayout.Controls.Add(nudKhoMaChiTietDonHang, 1, 1);
             xuatLayout.Controls.Add(CreateWarehouseLabel("Mã NV"), 2, 1);
             nudKhoMaNhanVienXuat.Dock = DockStyle.Fill;
@@ -1115,12 +1295,14 @@ namespace Restaurant.Admin
                 Text = "Phiếu nhập/xuất kho gần nhất",
                 AutoSize = true,
                 Font = new Font("Segoe UI", 10, FontStyle.Bold),
-                Location = new Point(12, 205)
+                Dock = DockStyle.Top,
+                Height = 32,
+                Padding = new Padding(0, 4, 0, 0)
             };
-            movementPage.Controls.Add(lblPhieuKho);
+            movementRoot.Controls.Add(lblPhieuKho, 0, 1);
 
-            dgvKhoPhieu.Location = new Point(12, 233);
-            dgvKhoPhieu.Size = new Size(930, 150);
+            dgvKhoPhieu.Dock = DockStyle.Fill;
+            dgvKhoPhieu.Margin = new Padding(0, 0, 0, 8);
             dgvKhoPhieu.ReadOnly = true;
             dgvKhoPhieu.AutoGenerateColumns = false;
             dgvKhoPhieu.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "MaPhieu", HeaderText = "Mã phiếu", Width = 90 });
@@ -1128,31 +1310,36 @@ namespace Restaurant.Admin
             dgvKhoPhieu.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "TrangThai", HeaderText = "Trạng thái", Width = 130 });
             dgvKhoPhieu.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ThoiGian", HeaderText = "Thời gian", Width = 180, DefaultCellStyle = new DataGridViewCellStyle { Format = "g" } });
             dgvKhoPhieu.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "GhiChu", HeaderText = "Ghi chú", Width = 320 });
-            movementPage.Controls.Add(dgvKhoPhieu);
+            movementRoot.Controls.Add(dgvKhoPhieu, 0, 2);
+
+            var receiptActions = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                WrapContents = true,
+                AutoScroll = true,
+                Padding = new Padding(0, 4, 0, 4)
+            };
 
             btnKhoXacNhanNhap.Text = "Xác nhận nhập";
-            btnKhoXacNhanNhap.Size = new Size(130, 32);
-            btnKhoXacNhanNhap.Location = new Point(12, 397);
+            btnKhoXacNhanNhap.AutoSize = true;
             btnKhoXacNhanNhap.Click += async (_, _) => await UpdateSelectedWarehouseReceiptAsync(isPurchase: true, confirmed: true);
-            movementPage.Controls.Add(btnKhoXacNhanNhap);
+            receiptActions.Controls.Add(btnKhoXacNhanNhap);
 
             btnKhoHuyNhap.Text = "Hủy nhập";
-            btnKhoHuyNhap.Size = new Size(120, 32);
-            btnKhoHuyNhap.Location = new Point(150, 397);
+            btnKhoHuyNhap.AutoSize = true;
             btnKhoHuyNhap.Click += async (_, _) => await UpdateSelectedWarehouseReceiptAsync(isPurchase: true, confirmed: false);
-            movementPage.Controls.Add(btnKhoHuyNhap);
+            receiptActions.Controls.Add(btnKhoHuyNhap);
 
             btnKhoXacNhanXuat.Text = "Xác nhận xuất";
-            btnKhoXacNhanXuat.Size = new Size(130, 32);
-            btnKhoXacNhanXuat.Location = new Point(282, 397);
+            btnKhoXacNhanXuat.AutoSize = true;
             btnKhoXacNhanXuat.Click += async (_, _) => await UpdateSelectedWarehouseReceiptAsync(isPurchase: false, confirmed: true);
-            movementPage.Controls.Add(btnKhoXacNhanXuat);
+            receiptActions.Controls.Add(btnKhoXacNhanXuat);
 
             btnKhoHuyXuat.Text = "Hủy xuất";
-            btnKhoHuyXuat.Size = new Size(120, 32);
-            btnKhoHuyXuat.Location = new Point(420, 397);
+            btnKhoHuyXuat.AutoSize = true;
             btnKhoHuyXuat.Click += async (_, _) => await UpdateSelectedWarehouseReceiptAsync(isPurchase: false, confirmed: false);
-            movementPage.Controls.Add(btnKhoHuyXuat);
+            receiptActions.Controls.Add(btnKhoHuyXuat);
+            movementRoot.Controls.Add(receiptActions, 0, 3);
 
             page.Controls.Add(panel);
             tabQuanLy.Controls.Add(page);
@@ -1214,6 +1401,29 @@ namespace Restaurant.Admin
             btnTaiKhoanThem.Location = new Point(470, 66);
             btnTaiKhoanThem.Click += async (_, _) => await CreateEmployeeAccountAsync();
             editor.Controls.Add(btnTaiKhoanThem);
+            btnTaiKhoanCapNhat.Text = "Lưu chỉnh sửa";
+            btnTaiKhoanCapNhat.Size = new Size(130, 32);
+            btnTaiKhoanCapNhat.Location = new Point(620, 66);
+            btnTaiKhoanCapNhat.Enabled = false;
+            btnTaiKhoanCapNhat.Click += async (_, _) => await UpdateSelectedEmployeeProfileAsync();
+            editor.Controls.Add(btnTaiKhoanCapNhat);
+            btnTaiKhoanDatLaiMatKhau.Text = "Đặt lại mật khẩu";
+            btnTaiKhoanDatLaiMatKhau.Size = new Size(150, 32);
+            btnTaiKhoanDatLaiMatKhau.Location = new Point(760, 66);
+            btnTaiKhoanDatLaiMatKhau.Enabled = false;
+            btnTaiKhoanDatLaiMatKhau.Click += async (_, _) => await ResetSelectedEmployeePasswordAsync();
+            editor.Controls.Add(btnTaiKhoanDatLaiMatKhau);
+            btnTaiKhoanDoiTrangThai.Text = "Bật/tắt tài khoản";
+            btnTaiKhoanDoiTrangThai.Size = new Size(145, 32);
+            btnTaiKhoanDoiTrangThai.Location = new Point(12, 104);
+            btnTaiKhoanDoiTrangThai.Enabled = false;
+            btnTaiKhoanDoiTrangThai.Click += async (_, _) => await ToggleSelectedEmployeeStatusAsync();
+            editor.Controls.Add(btnTaiKhoanDoiTrangThai);
+            btnTaiKhoanLamMoi.Text = "Làm mới";
+            btnTaiKhoanLamMoi.Size = new Size(100, 32);
+            btnTaiKhoanLamMoi.Location = new Point(165, 104);
+            btnTaiKhoanLamMoi.Click += (_, _) => ResetEmployeeAccountEditor();
+            editor.Controls.Add(btnTaiKhoanLamMoi);
             editor.Controls.Add(new Label
             {
                 Text = "Chọn vai trò phù hợp với quyền hạn của tài khoản.",
@@ -1234,6 +1444,9 @@ namespace Restaurant.Admin
             dgvTaiKhoanNhanVien.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(EmployeeAccountResponse.FullName), HeaderText = "Họ tên", FillWeight = 135, MinimumWidth = 130 });
             dgvTaiKhoanNhanVien.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = nameof(EmployeeAccountResponse.RoleName), HeaderText = "Vai trò", FillWeight = 90, MinimumWidth = 100 });
             dgvTaiKhoanNhanVien.Columns.Add(new DataGridViewCheckBoxColumn { DataPropertyName = nameof(EmployeeAccountResponse.IsActive), HeaderText = "Hoạt động", FillWeight = 80, MinimumWidth = 90 });
+            dgvTaiKhoanNhanVien.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvTaiKhoanNhanVien.MultiSelect = false;
+            dgvTaiKhoanNhanVien.SelectionChanged += dgvTaiKhoanNhanVien_SelectionChanged;
             panel.Controls.Add(dgvTaiKhoanNhanVien);
             dgvTaiKhoanNhanVien.BringToFront();
             page.Controls.Add(panel);
@@ -1260,11 +1473,35 @@ namespace Restaurant.Admin
         private static Label CreateWarehouseLabel(string text) => new()
         {
             Text = text,
-            Dock = DockStyle.Fill,
+            AutoSize = true,
+            Anchor = AnchorStyles.Left,
             TextAlign = ContentAlignment.MiddleLeft,
-            AutoSize = false,
-            Margin = new Padding(0, 0, 6, 0)
+            Margin = new Padding(0, 0, 8, 0)
         };
+
+        private static void ConfigureNonNegativeNumericInput(NumericUpDown numericInput)
+        {
+            var editor = numericInput.Controls.OfType<TextBox>().FirstOrDefault();
+            if (editor is null)
+            {
+                return;
+            }
+
+            void RefreshCompactText()
+            {
+                editor.Text = numericInput.Value.ToString("0.###");
+            }
+
+            editor.KeyPress += (_, eventArgs) =>
+            {
+                if (eventArgs.KeyChar == '-')
+                {
+                    eventArgs.Handled = true;
+                }
+            };
+            numericInput.ValueChanged += (_, _) => RefreshCompactText();
+            RefreshCompactText();
+        }
 
         private async Task LoadEmployeeAccountsAsync()
         {
@@ -1550,91 +1787,111 @@ namespace Restaurant.Admin
 
         private void InitializeMonAnTab()
         {
-            var editor = new Panel
+            var editor = new TableLayoutPanel
             {
-                Location = new Point(12, 12),
-                Size = new Size(968, 150),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                Dock = DockStyle.Top,
+                Height = 178,
+                ColumnCount = 8,
+                RowCount = 4,
+                Padding = new Padding(8),
+                AutoSize = false
+            };
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
+            for (var row = 0; row < 4; row++)
+            {
+                editor.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+            }
+
+            static Label FoodLabel(string text) => new()
+            {
+                Text = text,
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(4, 8, 6, 4)
             };
 
-            AddFoodLabel(editor, "Mã món", 8, 8);
-            txtMaMon.Location = new Point(95, 5);
-            txtMaMon.Size = new Size(80, 27);
             txtMaMon.ReadOnly = true;
-            editor.Controls.Add(txtMaMon);
-
-            AddFoodLabel(editor, "Tên món", 190, 8);
-            txtTenMon.Location = new Point(270, 5);
-            txtTenMon.Size = new Size(270, 27);
+            txtMaMon.Dock = DockStyle.Fill;
             txtTenMon.MaxLength = 150;
-            editor.Controls.Add(txtTenMon);
-
-            AddFoodLabel(editor, "Đơn giá", 555, 8);
-            nudDonGiaMon.Location = new Point(625, 5);
-            nudDonGiaMon.Size = new Size(135, 27);
+            txtTenMon.Dock = DockStyle.Fill;
             nudDonGiaMon.DecimalPlaces = 2;
             nudDonGiaMon.Minimum = 0.01m;
             nudDonGiaMon.Maximum = 999999999m;
-            editor.Controls.Add(nudDonGiaMon);
-
-            AddFoodLabel(editor, "Danh mục", 775, 8);
-            cmbDanhMucMon.Location = new Point(850, 5);
-            cmbDanhMucMon.Size = new Size(110, 28);
+            nudDonGiaMon.Dock = DockStyle.Fill;
             cmbDanhMucMon.DropDownStyle = ComboBoxStyle.DropDownList;
-            editor.Controls.Add(cmbDanhMucMon);
+            cmbDanhMucMon.Dock = DockStyle.Fill;
+            editor.Controls.Add(FoodLabel("Mã món"), 0, 0);
+            editor.Controls.Add(txtMaMon, 1, 0);
+            editor.Controls.Add(FoodLabel("Tên món"), 2, 0);
+            editor.Controls.Add(txtTenMon, 3, 0);
+            editor.Controls.Add(FoodLabel("Đơn giá"), 4, 0);
+            editor.Controls.Add(nudDonGiaMon, 5, 0);
+            editor.Controls.Add(FoodLabel("Danh mục"), 6, 0);
+            editor.Controls.Add(cmbDanhMucMon, 7, 0);
 
-            AddFoodLabel(editor, "Mô tả", 8, 44);
-            txtMoTaMon.Location = new Point(95, 41);
-            txtMoTaMon.Size = new Size(445, 27);
             txtMoTaMon.MaxLength = 500;
-            editor.Controls.Add(txtMoTaMon);
-
-            AddFoodLabel(editor, "Hình ảnh (URL)", 555, 44);
-            txtHinhAnhMon.Location = new Point(655, 41);
-            txtHinhAnhMon.Size = new Size(305, 27);
+            txtMoTaMon.Dock = DockStyle.Fill;
             txtHinhAnhMon.MaxLength = 500;
-            editor.Controls.Add(txtHinhAnhMon);
+            txtHinhAnhMon.Dock = DockStyle.Fill;
+            editor.Controls.Add(FoodLabel("Mô tả"), 0, 1);
+            editor.Controls.Add(txtMoTaMon, 1, 1);
+            editor.SetColumnSpan(txtMoTaMon, 3);
+            editor.Controls.Add(FoodLabel("Hình ảnh (URL)"), 4, 1);
+            editor.Controls.Add(txtHinhAnhMon, 5, 1);
+            editor.SetColumnSpan(txtHinhAnhMon, 3);
 
-            chkMonDangBan.Location = new Point(95, 78);
-            chkMonDangBan.AutoSize = true;
             chkMonDangBan.Text = "Đang bán";
+            chkMonDangBan.AutoSize = true;
             chkMonDangBan.Checked = true;
-            editor.Controls.Add(chkMonDangBan);
+            editor.Controls.Add(chkMonDangBan, 1, 2);
+            editor.SetColumnSpan(chkMonDangBan, 2);
 
-            AddFoodLabel(editor, "Danh mục mới", 8, 112);
-            txtTenDanhMuc.Location = new Point(105, 109);
-            txtTenDanhMuc.Size = new Size(190, 27);
+            var actionPanel = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                WrapContents = false,
+                AutoSize = false,
+                Margin = new Padding(0)
+            };
+            ConfigureFoodButton(btnThemMon, "Thêm món", 0);
+            ConfigureFoodButton(btnSuaMon, "Cập nhật món", 0);
+            ConfigureFoodButton(btnXoaMon, "Ngừng bán", 0);
+            ConfigureFoodButton(btnLamMoiMon, "Làm mới", 0);
+            actionPanel.Controls.AddRange([btnThemMon, btnSuaMon, btnXoaMon, btnLamMoiMon]);
+            editor.Controls.Add(actionPanel, 3, 2);
+            editor.SetColumnSpan(actionPanel, 5);
+
             txtTenDanhMuc.MaxLength = 100;
-            editor.Controls.Add(txtTenDanhMuc);
-
-            AddFoodLabel(editor, "Mô tả danh mục", 310, 112);
-            txtMoTaDanhMuc.Location = new Point(415, 109);
-            txtMoTaDanhMuc.Size = new Size(300, 27);
+            txtTenDanhMuc.Dock = DockStyle.Fill;
             txtMoTaDanhMuc.MaxLength = 500;
-            editor.Controls.Add(txtMoTaDanhMuc);
-
-            btnThemDanhMuc.Location = new Point(735, 107);
-            btnThemDanhMuc.Size = new Size(125, 32);
+            txtMoTaDanhMuc.Dock = DockStyle.Fill;
             btnThemDanhMuc.Text = "Thêm danh mục";
+            btnThemDanhMuc.AutoSize = true;
+            editor.Controls.Add(FoodLabel("Danh mục mới"), 0, 3);
+            editor.Controls.Add(txtTenDanhMuc, 1, 3);
+            editor.SetColumnSpan(txtTenDanhMuc, 2);
+            editor.Controls.Add(FoodLabel("Mô tả danh mục"), 3, 3);
+            editor.Controls.Add(txtMoTaDanhMuc, 4, 3);
+            editor.SetColumnSpan(txtMoTaDanhMuc, 2);
+            editor.Controls.Add(btnThemDanhMuc, 6, 3);
+            editor.SetColumnSpan(btnThemDanhMuc, 2);
+
             btnThemDanhMuc.Click += async (_, _) => await btnThemDanhMuc_Click();
             btnThemDanhMuc.Enabled = ApiSession.IsManager;
-            editor.Controls.Add(btnThemDanhMuc);
-
-            ConfigureFoodButton(btnThemMon, "Thêm món", 220);
             btnThemMon.Click += btnThemMon_Click;
-            editor.Controls.Add(btnThemMon);
-            ConfigureFoodButton(btnSuaMon, "Cập nhật món", 330);
             btnSuaMon.Click += btnSuaMon_Click;
-            editor.Controls.Add(btnSuaMon);
-            ConfigureFoodButton(btnXoaMon, "Ngừng bán", 455);
             btnXoaMon.Click += btnXoaMon_Click;
-            editor.Controls.Add(btnXoaMon);
-            ConfigureFoodButton(btnLamMoiMon, "Làm mới", 575);
             btnLamMoiMon.Click += (_, _) => ResetMonAnForm();
-            editor.Controls.Add(btnLamMoiMon);
 
-            dgvMonAn.Location = new Point(12, 170);
-            dgvMonAn.Size = new Size(968, 373);
+            dgvMonAn.Dock = DockStyle.Fill;
+            dgvMonAn.Margin = new Padding(12, 6, 12, 12);
             dgvMonAn.AutoGenerateColumns = false;
             dgvMonAn.Columns.Clear();
             dgvMonAn.Columns.Add(new DataGridViewTextBoxColumn
@@ -1672,11 +1929,8 @@ namespace Restaurant.Admin
                 Width = 100
             });
             dgvMonAn.SelectionChanged += dgvMonAn_SelectionChanged;
-            editor.BringToFront();
             tabMonAn.Controls.Add(editor);
-            editor.BringToFront();
             dgvMonAn.BringToFront();
-            editor.BringToFront();
 
             btnSuaMon.Enabled = ApiSession.IsManager;
             btnXoaMon.Enabled = ApiSession.IsManager;
@@ -2105,56 +2359,85 @@ namespace Restaurant.Admin
                 Padding = new Padding(12),
                 UseVisualStyleBackColor = true
             };
-            var filters = new Panel
+            var layout = new TableLayoutPanel
             {
-                Dock = DockStyle.Top,
-                Height = 46
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                Padding = new Padding(0)
             };
-            var editor = new Panel
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 126));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            var filters = new FlowLayoutPanel
             {
-                Dock = DockStyle.Top,
-                Height = 126
+                Dock = DockStyle.Fill,
+                WrapContents = false,
+                AutoScroll = true,
+                Padding = new Padding(0, 6, 0, 6),
+                Margin = new Padding(0)
             };
+            var editor = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 8,
+                RowCount = 2,
+                Padding = new Padding(0, 4, 0, 4),
+                Margin = new Padding(0)
+            };
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 18));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 27));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            editor.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
+            editor.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+            editor.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
 
             var lblTimBan = new Label
             {
                 AutoSize = true,
-                Location = new Point(8, 12),
-                Text = "Tìm mã/tên bàn"
+                Text = "Tìm mã/tên bàn",
+                Margin = new Padding(8, 8, 6, 0),
+                Anchor = AnchorStyles.Left
             };
-            txtTimBan.Location = new Point(125, 7);
-            txtTimBan.Size = new Size(160, 27);
-            txtTimBan.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            txtTimBan.Width = 160;
+            txtTimBan.Margin = new Padding(0, 4, 6, 0);
             txtTimBan.KeyDown += txtTimBan_KeyDown;
 
             var btnTimBan = new Button
             {
-                Location = new Point(294, 6),
-                Size = new Size(75, 30),
-                Text = "Tìm"
+                AutoSize = true,
+                Text = "Tìm",
+                Margin = new Padding(0, 3, 14, 0)
             };
             btnTimBan.Click += async (_, _) => await LoadBanAnAsync();
 
             var lblLocKhuVuc = new Label
             {
                 AutoSize = true,
-                Location = new Point(382, 12),
-                Text = "Khu vực"
+                Text = "Khu vực",
+                Margin = new Padding(0, 8, 6, 0),
+                Anchor = AnchorStyles.Left
             };
             cmbLocKhuVucBan.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbLocKhuVucBan.Location = new Point(445, 7);
-            cmbLocKhuVucBan.Size = new Size(180, 28);
+            cmbLocKhuVucBan.Width = 180;
+            cmbLocKhuVucBan.Margin = new Padding(0, 4, 14, 0);
             cmbLocKhuVucBan.SelectedIndexChanged += cmbLocBan_SelectedIndexChanged;
 
             var lblLocTrangThai = new Label
             {
                 AutoSize = true,
-                Location = new Point(638, 12),
-                Text = "Trạng thái"
+                Text = "Trạng thái",
+                Margin = new Padding(0, 8, 6, 0),
+                Anchor = AnchorStyles.Left
             };
             cmbLocTrangThaiBan.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbLocTrangThaiBan.Location = new Point(715, 7);
-            cmbLocTrangThaiBan.Size = new Size(150, 28);
+            cmbLocTrangThaiBan.Width = 150;
+            cmbLocTrangThaiBan.Margin = new Padding(0, 4, 14, 0);
             cmbLocTrangThaiBan.Items.AddRange(
                 ["Tất cả", "Đang hoạt động", "Ngừng hoạt động"]);
             cmbLocTrangThaiBan.SelectedIndex = 0;
@@ -2162,10 +2445,9 @@ namespace Restaurant.Admin
 
             var btnTaiLaiBan = new Button
             {
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(875, 6),
-                Size = new Size(97, 30),
-                Text = "Tải lại"
+                AutoSize = true,
+                Text = "Tải lại",
+                Margin = new Padding(0, 3, 0, 0)
             };
             btnTaiLaiBan.Click += async (_, _) => await LoadBanAnAsync();
 
@@ -2177,21 +2459,17 @@ namespace Restaurant.Admin
                 btnTaiLaiBan
             ]);
 
-            AddEditorField(editor, "Mã bàn", txtMaBan, 8, 100, true);
-            AddEditorField(editor, "Tên bàn", txtTenBan, 125, 185, false);
-            AddEditorField(editor, "Số chỗ", txtSoCho, 328, 90, false);
-            var lblKhuVuc = new Label
-            {
-                AutoSize = true,
-                Location = new Point(432, 10),
-                Text = "Khu vực *"
-            };
+            var lblMaBan = CreateBanEditorLabel("Mã bàn");
+            var lblTenBan = CreateBanEditorLabel("Tên bàn");
+            var lblSoCho = CreateBanEditorLabel("Số chỗ");
+            var lblKhuVuc = CreateBanEditorLabel("Khu vực *");
+            txtMaBan.Dock = DockStyle.Fill;
+            txtTenBan.Dock = DockStyle.Fill;
+            txtSoCho.Dock = DockStyle.Fill;
+            cmbKhuVucBan.Dock = DockStyle.Fill;
             cmbKhuVucBan.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbKhuVucBan.Location = new Point(432, 37);
-            cmbKhuVucBan.Size = new Size(240, 28);
             chkBanHoatDong.AutoSize = true;
             chkBanHoatDong.Checked = true;
-            chkBanHoatDong.Location = new Point(690, 39);
             chkBanHoatDong.Text = "Đang hoạt động";
             if (!ApiSession.IsManager)
             {
@@ -2199,6 +2477,15 @@ namespace Restaurant.Admin
                 txtSoCho.ReadOnly = true;
                 cmbKhuVucBan.Enabled = false;
             }
+
+            editor.Controls.Add(lblMaBan, 0, 0);
+            editor.Controls.Add(txtMaBan, 1, 0);
+            editor.Controls.Add(lblTenBan, 2, 0);
+            editor.Controls.Add(txtTenBan, 3, 0);
+            editor.Controls.Add(lblSoCho, 4, 0);
+            editor.Controls.Add(txtSoCho, 5, 0);
+            editor.Controls.Add(lblKhuVuc, 6, 0);
+            editor.Controls.Add(cmbKhuVucBan, 7, 0);
 
             btnThemBan.Text = "Thêm bàn";
             btnThemBan.Location = new Point(8, 82);
@@ -2221,25 +2508,32 @@ namespace Restaurant.Admin
             btnCapNhatTrangThaiBan.Click += btnCapNhatTrangThaiBan_Click;
             var btnBanMoi = new Button
             {
-                Location = new Point(498, 82),
-                Size = new Size(90, 32),
+                AutoSize = true,
                 Text = "Làm mới"
             };
             btnBanMoi.Click += (_, _) => ResetBanAnForm();
             var btnXemChiTietBan = new Button
             {
-                Location = new Point(596, 82),
-                Size = new Size(120, 32),
+                AutoSize = true,
                 Text = "Xem chi tiết"
             };
             btnXemChiTietBan.Click += btnXemChiTietBan_Click;
 
-            editor.Controls.AddRange(
+            var editorActions = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                WrapContents = false,
+                AutoScroll = true,
+                Margin = new Padding(0, 4, 0, 0),
+                Padding = new Padding(0)
+            };
+            editorActions.Controls.AddRange(
             [
-                lblKhuVuc, cmbKhuVucBan, chkBanHoatDong,
-                btnThemBan, btnSuaBan, btnXoaBan, btnCapNhatTrangThaiBan,
-                btnBanMoi, btnXemChiTietBan
+                chkBanHoatDong, btnThemBan, btnSuaBan, btnXoaBan,
+                btnCapNhatTrangThaiBan, btnBanMoi, btnXemChiTietBan
             ]);
+            editor.Controls.Add(editorActions, 0, 1);
+            editor.SetColumnSpan(editorActions, 8);
 
             dgvBanAn.Dock = DockStyle.Fill;
             dgvBanAn.AutoGenerateColumns = false;
@@ -2292,11 +2586,20 @@ namespace Restaurant.Admin
             pnlDanhSachBanAn.Controls.Add(lblBanAnKhongCoKetQua);
             lblBanAnKhongCoKetQua.BringToFront();
 
-            tabBanAn.Controls.Add(pnlDanhSachBanAn);
-            tabBanAn.Controls.Add(editor);
-            tabBanAn.Controls.Add(filters);
+            layout.Controls.Add(filters, 0, 0);
+            layout.Controls.Add(editor, 0, 1);
+            layout.Controls.Add(pnlDanhSachBanAn, 0, 2);
+            tabBanAn.Controls.Add(layout);
             tabQuanLy.Controls.Add(tabBanAn);
         }
+
+        private static Label CreateBanEditorLabel(string text) => new()
+        {
+            AutoSize = true,
+            Text = text,
+            Anchor = AnchorStyles.Left,
+            Margin = new Padding(6, 0, 6, 0)
+        };
 
         private static void AddEditorField(
             Control parent,

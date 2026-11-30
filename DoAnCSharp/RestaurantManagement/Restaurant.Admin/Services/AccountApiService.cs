@@ -24,6 +24,18 @@ public sealed class AccountApiService
     public Task<EmployeeAccountResponse> CreateEmployeeAsync(CreateEmployeeAccountRequest request) =>
         SendAsync<EmployeeAccountResponse>(HttpMethod.Post, "api/accounts/employees", request);
 
+    public Task<EmployeeAccountResponse> UpdateProfileAsync(int accountId, UpdateEmployeeProfileRequest request) =>
+        SendAsync<EmployeeAccountResponse>(HttpMethod.Put, $"api/accounts/{accountId}/profile", request);
+
+    public Task<EmployeeAccountResponse> UpdateRoleAsync(int accountId, UpdateRoleRequest request) =>
+        SendAsync<EmployeeAccountResponse>(HttpMethod.Put, $"api/accounts/{accountId}/role", request);
+
+    public Task<EmployeeAccountResponse> UpdateStatusAsync(int accountId, UpdateAccountStatusRequest request) =>
+        SendAsync<EmployeeAccountResponse>(HttpMethod.Patch, $"api/accounts/{accountId}/status", request);
+
+    public Task<EmployeeAccountResponse> ChangePasswordAsync(int accountId, ChangePasswordRequest request) =>
+        SendAsync<EmployeeAccountResponse>(HttpMethod.Put, $"api/accounts/{accountId}/password", request);
+
     private async Task<T> GetAsync<T>(string path)
     {
         using var response = await _httpClient.GetAsync(path);

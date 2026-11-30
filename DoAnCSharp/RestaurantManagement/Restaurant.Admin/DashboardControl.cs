@@ -22,6 +22,7 @@ public sealed class DashboardControl : UserControl
     private readonly DataGridView _dgvDatBan = new();
     private readonly DataGridView _dgvDoanhThu = new();
     private readonly DataGridView _dgvMonBanChay = new();
+    private TableLayoutPanel _reportsPanel = new();
     private readonly Button _btnTaiLai = new();
     private readonly Label _lblTrangThai = new();
     private bool _loading;
@@ -29,6 +30,7 @@ public sealed class DashboardControl : UserControl
     public DashboardControl()
     {
         BuildLayout();
+        _reportsPanel.Visible = ApiSession.IsManager;
         ConfigureGrid(_dgvDonOnline);
         ConfigureGrid(_dgvDatBan);
         ConfigureOnlineGrid();
@@ -62,6 +64,7 @@ public sealed class DashboardControl : UserControl
             var tables = await tablesTask;
             var lowStock = await inventoryTask;
             var orders = await ordersTask;
+            _reportsPanel.Visible = ApiSession.IsManager;
             var today = DateTimeOffset.Now.Date;
 
             var todayOnline = online.Where(item => item.ThoiGianTao.LocalDateTime.Date == today).ToList();
@@ -180,22 +183,19 @@ public sealed class DashboardControl : UserControl
         tables.Controls.Add(_dgvDatBan, 1, 1);
         root.Controls.Add(tables, 0, 2);
 
-        var reports = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 2,
-            RowCount = 2,
-            Padding = new Padding(0, 8, 0, 0)
-        };
-        reports.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        reports.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        reports.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        reports.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        reports.Controls.Add(CreateSectionLabel("Doanh thu theo tháng (năm nay)"), 0, 0);
-        reports.Controls.Add(CreateSectionLabel("Món bán chạy tháng này"), 1, 0);
-        reports.Controls.Add(_dgvDoanhThu, 0, 1);
-        reports.Controls.Add(_dgvMonBanChay, 1, 1);
-        root.Controls.Add(reports, 0, 3);
+        _reportsPanel.Dock = DockStyle.Fill;
+        _reportsPanel.ColumnCount = 2;
+        _reportsPanel.RowCount = 2;
+        _reportsPanel.Padding = new Padding(0, 8, 0, 0);
+        _reportsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        _reportsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        _reportsPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        _reportsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        _reportsPanel.Controls.Add(CreateSectionLabel("Doanh thu theo tháng (năm nay)"), 0, 0);
+        _reportsPanel.Controls.Add(CreateSectionLabel("Món bán chạy tháng này"), 1, 0);
+        _reportsPanel.Controls.Add(_dgvDoanhThu, 0, 1);
+        _reportsPanel.Controls.Add(_dgvMonBanChay, 1, 1);
+        root.Controls.Add(_reportsPanel, 0, 3);
         Controls.Add(root);
         _lblTrangThai.Dock = DockStyle.Bottom;
         _lblTrangThai.Height = 24;

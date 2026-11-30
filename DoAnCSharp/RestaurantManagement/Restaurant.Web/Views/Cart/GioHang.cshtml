@@ -52,7 +52,7 @@ else
                             {
                                 <form asp-action="Update" method="post" class="d-flex gap-2">
                                     <input type="hidden" name="foodId" value="@item.FoodId" />
-                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" class="form-control" style="max-width: 90px;" aria-label="Số lượng" />
+                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" class="form-control" style="max-width: 90px;" aria-label="Số lượng" onkeydown="return event.key !== '-'" oninput="this.value=this.value.replace(/-/g,'')" />
                                     <button class="btn btn-outline-gold btn-sm" type="submit">Cập nhật</button>
                                 </form>
                             }

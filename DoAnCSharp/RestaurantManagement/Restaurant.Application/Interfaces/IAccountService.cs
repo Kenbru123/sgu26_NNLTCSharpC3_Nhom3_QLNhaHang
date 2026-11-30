@@ -21,6 +21,11 @@ public interface IAccountService
         UpdateRoleRequest request,
         CancellationToken cancellationToken = default);
 
+    Task<AccountResult> UpdateEmployeeProfileAsync(
+        int accountId,
+        UpdateEmployeeProfileRequest request,
+        CancellationToken cancellationToken = default);
+
     Task<AccountResult> UpdateStatusAsync(
         int accountId,
         UpdateAccountStatusRequest request,

@@ -34,7 +34,7 @@
 						</div>
 						<div class="mb-3">
 							<label asp-for="SoLuongKhach" class="form-label"></label>
-							<input asp-for="SoLuongKhach" class="form-control" min="1" max="100" />
+							<input asp-for="SoLuongKhach" class="form-control" min="1" max="100" onkeydown="return event.key !== '-'" oninput="this.value=this.value.replace(/-/g,'')" />
 							<span asp-validation-for="SoLuongKhach" class="text-danger"></span>
 						</div>
 						<div class="mb-3">

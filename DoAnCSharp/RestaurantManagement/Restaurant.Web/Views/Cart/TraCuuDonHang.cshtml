@@ -14,7 +14,7 @@
 	@Html.AntiForgeryToken()
 	<div class="col-12">
 		<label asp-for="MaDonHang" class="form-label">Mã đơn hàng</label>
-		<input asp-for="MaDonHang" class="form-control" inputmode="numeric" />
+		<input asp-for="MaDonHang" class="form-control" inputmode="numeric" onkeydown="return event.key !== '-'" oninput="this.value=this.value.replace(/-/g,'')" />
 		<span asp-validation-for="MaDonHang" class="text-danger"></span>
 	</div>
 	<div class="col-12">

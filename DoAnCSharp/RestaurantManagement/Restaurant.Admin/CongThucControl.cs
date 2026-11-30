@@ -1,5 +1,6 @@
 using Restaurant.Admin.Services;
 using Restaurant.Application.DTOs;
+using Restaurant.Admin.Controls;
 
 namespace Restaurant.Admin;
 
@@ -11,7 +12,7 @@ public sealed class CongThucControl : UserControl
     private readonly CongThucApiService _congThucApiService = new();
     private readonly ComboBox _cmbMon = new();
     private readonly ComboBox _cmbNguyenLieu = new();
-    private readonly NumericUpDown _nudDinhLuong = new();
+    private readonly CompactNumericUpDown _nudDinhLuong = new();
     private readonly DataGridView _grid = new();
     private readonly Button _btnThem = new();
     private readonly Button _btnSua = new();
@@ -38,7 +39,13 @@ public sealed class CongThucControl : UserControl
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-        var foodToolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+        var foodToolbar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            WrapContents = true,
+            AutoScroll = true,
+            Padding = new Padding(4, 4, 4, 0)
+        };
         foodToolbar.Controls.Add(new Label { Text = "Món ăn:", AutoSize = true, Padding = new Padding(0, 8, 4, 0) });
         _cmbMon.Width = 280;
         _cmbMon.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -49,7 +56,13 @@ public sealed class CongThucControl : UserControl
         foodToolbar.Controls.Add(_btnTaiLai);
         root.Controls.Add(foodToolbar, 0, 0);
 
-        var recipeToolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
+        var recipeToolbar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            WrapContents = true,
+            AutoScroll = true,
+            Padding = new Padding(4, 4, 4, 0)
+        };
         recipeToolbar.Controls.Add(new Label { Text = "Nguyên liệu:", AutoSize = true, Padding = new Padding(0, 8, 4, 0) });
         _cmbNguyenLieu.Width = 240;
         _cmbNguyenLieu.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -59,6 +72,7 @@ public sealed class CongThucControl : UserControl
         _nudDinhLuong.Minimum = 0.001m;
         _nudDinhLuong.Maximum = 999999999m;
         _nudDinhLuong.Width = 120;
+        ConfigureCompactNumericDisplay(_nudDinhLuong);
         recipeToolbar.Controls.Add(_nudDinhLuong);
         _btnThem.Text = "Thêm";
         _btnThem.Click += async (_, _) => await AddRecipeAsync();
@@ -210,6 +224,23 @@ public sealed class CongThucControl : UserControl
             _grid.Columns[nameof(CongThucMonDto.DinhLuong)].HeaderText = "Định lượng";
             _grid.Columns[nameof(CongThucMonDto.DinhLuong)].DefaultCellStyle.Format = "0.###";
         }
+    }
+
+    private static void ConfigureCompactNumericDisplay(NumericUpDown numericInput)
+    {
+        var editor = numericInput.Controls.OfType<TextBox>().FirstOrDefault();
+        if (editor is null)
+        {
+            return;
+        }
+
+        void RefreshCompactText()
+        {
+            editor.Text = numericInput.Value.ToString("0.###");
+        }
+
+        numericInput.ValueChanged += (_, _) => RefreshCompactText();
+        RefreshCompactText();
     }
 
     private void ShowError(Exception exception)

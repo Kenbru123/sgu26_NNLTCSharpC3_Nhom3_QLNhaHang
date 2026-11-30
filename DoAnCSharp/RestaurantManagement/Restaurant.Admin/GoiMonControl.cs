@@ -1,5 +1,6 @@
 using Restaurant.Admin.Services;
 using Restaurant.Application.DTOs;
+using Restaurant.Admin.Controls;
 
 namespace Restaurant.Admin;
 
@@ -14,7 +15,7 @@ public sealed class GoiMonControl : UserControl
     private readonly DataGridView _dgvPhieu = new();
     private readonly DataGridView _dgvMonAn = new();
     private readonly DataGridView _dgvChiTiet = new();
-    private readonly NumericUpDown _numSoLuong = new();
+    private readonly CompactNumericUpDown _numSoLuong = new();
     private readonly Button _btnTaoPhieu = new();
     private readonly Button _btnCapNhatPhieu = new();
     private readonly Button _btnXoaPhieu = new();
@@ -129,8 +130,9 @@ public sealed class GoiMonControl : UserControl
         var searchPanel = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
-            WrapContents = false,
-            AutoScroll = true
+            WrapContents = true,
+            AutoScroll = true,
+            Padding = new Padding(4, 4, 4, 0)
         };
         searchPanel.Controls.Add(CreateLabel("Tìm món"));
          _txtTimMon.Width = 180;
@@ -158,7 +160,8 @@ public sealed class GoiMonControl : UserControl
         {
             Dock = DockStyle.Fill,
             WrapContents = true,
-            AutoScroll = true
+            AutoScroll = true,
+            Padding = new Padding(4, 4, 4, 0)
         };
         detailActions.Controls.Add(CreateLabel("Số lượng"));
         _numSoLuong.Minimum = 1;
@@ -803,7 +806,7 @@ public sealed class GoiMonControl : UserControl
     private sealed class PaymentDialog : Form
     {
         private readonly ComboBox _cmbPhuongThuc = new();
-        private readonly NumericUpDown _numVat = new();
+        private readonly CompactNumericUpDown _numVat = new();
         private readonly decimal _subtotal;
 
         public PaymentDialog(decimal subtotal)
@@ -851,6 +854,7 @@ public sealed class GoiMonControl : UserControl
             _numVat.Minimum = 0;
             _numVat.Maximum = 100;
             _numVat.Increment = 0.5m;
+            ConfigureNonNegativeNumericInput(_numVat);
             _numVat.Location = new Point(190, 100);
             _numVat.Size = new Size(100, 28);
 
@@ -895,6 +899,30 @@ public sealed class GoiMonControl : UserControl
             _subtotal + _subtotal * VatRate / 100m,
             2,
             MidpointRounding.AwayFromZero);
+
+        private static void ConfigureNonNegativeNumericInput(NumericUpDown numericInput)
+        {
+            var editor = numericInput.Controls.OfType<TextBox>().FirstOrDefault();
+            if (editor is null)
+            {
+                return;
+            }
+
+            void RefreshCompactText()
+            {
+                editor.Text = numericInput.Value.ToString("0.###");
+            }
+
+            editor.KeyPress += (_, eventArgs) =>
+            {
+                if (eventArgs.KeyChar == '-')
+                {
+                    eventArgs.Handled = true;
+                }
+            };
+            numericInput.ValueChanged += (_, _) => RefreshCompactText();
+            RefreshCompactText();
+        }
 
         private sealed record PaymentOption(string Code, string Label);
     }

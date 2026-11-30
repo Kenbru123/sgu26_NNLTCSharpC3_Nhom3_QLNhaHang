@@ -7,4 +7,4 @@ public sealed record CartItemDto(
     int SoLuong);
 
 public sealed record UpdateCartItemRequest(
-    [property: Range(1, int.MaxValue)] int SoLuong);
+    [param: Range(1, int.MaxValue)] int SoLuong);

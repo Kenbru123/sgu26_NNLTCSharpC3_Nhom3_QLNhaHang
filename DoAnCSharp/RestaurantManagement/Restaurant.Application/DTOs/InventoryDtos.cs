@@ -40,9 +40,9 @@ public sealed record UpdateNguyenLieuRequest
 }
 
 public sealed record NguyenLieuItemRequest(
-    [property: Range(1, int.MaxValue)] int MaNguyenLieu,
-    [property: Range(typeof(decimal), "0.000001", "999999999")] decimal SoLuong,
-    [property: Range(typeof(decimal), "0", "999999999")] decimal DonGia);
+    [param: Range(1, int.MaxValue)] int MaNguyenLieu,
+    [param: Range(typeof(decimal), "0.000001", "999999999")] decimal SoLuong,
+    [param: Range(typeof(decimal), "0", "999999999")] decimal DonGia);
 
 public sealed record CreatePhieuNhapRequest
 {
