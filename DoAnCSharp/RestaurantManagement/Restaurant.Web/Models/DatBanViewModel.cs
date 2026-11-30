@@ -14,9 +14,14 @@ public sealed class DatBanViewModel
     [Range(1, 100, ErrorMessage = "Số lượng khách phải từ 1 đến 100.")]
     public int SoLuongKhach { get; set; } = 2;
 
+    [Display(Name = "Bàn mong muốn")]
+    public int? MaBan { get; set; }
+
     [Display(Name = "Ghi chú")]
     [StringLength(500, ErrorMessage = "Ghi chú không được vượt quá 500 ký tự.")]
     public string? GhiChu { get; set; }
 
     public IReadOnlyList<DatBanResponse> LichSu { get; set; } = [];
+
+    public IReadOnlyList<DatBanTableOption> BanTrong { get; set; } = [];
 }

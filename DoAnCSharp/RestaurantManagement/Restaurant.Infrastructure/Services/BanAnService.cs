@@ -75,6 +75,7 @@ public sealed class BanAnService : IBanAnService
         CreateBanAnRequest request,
         CancellationToken cancellationToken)
     {
+        EnsurePositiveTableInput(request.MaKhuVuc, request.SoCho);
         await EnsureAreaExistsAsync(request.MaKhuVuc, cancellationToken);
         var tenBan = request.TenBan.Trim();
         await EnsureNameIsAvailableAsync(request.MaKhuVuc, tenBan, null, cancellationToken);
@@ -97,6 +98,7 @@ public sealed class BanAnService : IBanAnService
         UpdateBanAnRequest request,
         CancellationToken cancellationToken)
     {
+        EnsurePositiveTableInput(request.MaKhuVuc, request.SoCho);
         var banAn = await _context.BanAns
             .FirstOrDefaultAsync(ban => ban.MaBan == id, cancellationToken);
         if (banAn is null)
@@ -185,6 +187,14 @@ public sealed class BanAnService : IBanAnService
                 cancellationToken))
         {
             throw new InvalidBanAreaException(maKhuVuc);
+        }
+    }
+
+    private static void EnsurePositiveTableInput(int areaId, int seats)
+    {
+        if (areaId <= 0 || seats <= 0)
+        {
+            throw new ArgumentException("Khu vực và số chỗ phải lớn hơn 0.");
         }
     }
 

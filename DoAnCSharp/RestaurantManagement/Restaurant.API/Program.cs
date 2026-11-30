@@ -66,7 +66,9 @@ builder.Services.AddScoped<IDatBanService, DatBanService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<ICongThucMonService, CongThucMonService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<ICartService, CartService>();
 
 // =====================================================
 // 3. CẤU HÌNH JWT

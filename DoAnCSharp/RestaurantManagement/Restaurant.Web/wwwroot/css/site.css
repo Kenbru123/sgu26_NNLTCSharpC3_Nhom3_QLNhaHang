@@ -567,12 +567,46 @@ a:hover {
   min-height: 48px;
 }
 
+.menu-add-row {
+  display: flex;
+  gap: .55rem;
+}
+
+.menu-add-row input {
+  width: 76px;
+  flex: 0 0 76px;
+}
+
+.quantity-input {
+  max-width: 100px;
+}
+
 .site-footer {
   padding: 1.5rem 0;
   color: var(--site-muted);
   background: #0c0c0b;
   border-top: 1px solid var(--site-border);
   font-size: .9rem;
+}
+
+.order-summary-card {
+  overflow: hidden;
+}
+
+.order-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: .25rem .7rem;
+  color: #21190b;
+  background: var(--site-gold);
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.cart-actions {
+  align-items: center;
 }
 
 .site-footer-brand {
@@ -892,6 +926,37 @@ h1, h2, h3, h4, h5, h6 {
   .food-detail-image,
   .food-detail-image img {
     min-height: 260px;
+  }
+
+  .menu-add-row,
+  .cart-actions {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .menu-add-row input,
+  .quantity-input {
+    width: 100%;
+    max-width: none;
+    flex-basis: auto;
+  }
+
+  .cart-table-wrap {
+    padding: .35rem;
+  }
+
+  .cart-table-wrap .table {
+    min-width: 610px;
+  }
+
+  .checkout-card,
+  .lookup-card {
+    padding: 1rem;
+  }
+
+  .card-header {
+    gap: .75rem;
+    flex-wrap: wrap;
   }
 }
 /* CD auto-deploy test - 2026-11-20 */

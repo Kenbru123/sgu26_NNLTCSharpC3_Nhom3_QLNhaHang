@@ -8,6 +8,7 @@ public sealed class DashboardControl : UserControl
 {
     private readonly OnlineOrderApiService _onlineOrderApiService = new();
     private readonly DatBanApiService _datBanApiService = new();
+    private readonly ThanhToanApiService _thanhToanApiService = new();
     private readonly BanAnApiService _banAnApiService = new();
     private readonly KhoApiService _khoApiService = new();
     private readonly GoiMonApiService _goiMonApiService = new();
@@ -19,6 +20,9 @@ public sealed class DashboardControl : UserControl
     private readonly Label _lblTonThap = CreateValueLabel();
     private readonly DataGridView _dgvDonOnline = new();
     private readonly DataGridView _dgvDatBan = new();
+    private readonly DataGridView _dgvDoanhThu = new();
+    private readonly DataGridView _dgvMonBanChay = new();
+    private TableLayoutPanel _reportsPanel = new();
     private readonly Button _btnTaiLai = new();
     private readonly Label _lblTrangThai = new();
     private bool _loading;
@@ -26,10 +30,12 @@ public sealed class DashboardControl : UserControl
     public DashboardControl()
     {
         BuildLayout();
+        _reportsPanel.Visible = ApiSession.IsManager;
         ConfigureGrid(_dgvDonOnline);
         ConfigureGrid(_dgvDatBan);
         ConfigureOnlineGrid();
         ConfigureBookingGrid();
+        ConfigureReportGrids();
         _btnTaiLai.Click += async (_, _) => await LoadAsync();
     }
 
@@ -58,16 +64,47 @@ public sealed class DashboardControl : UserControl
             var tables = await tablesTask;
             var lowStock = await inventoryTask;
             var orders = await ordersTask;
+            _reportsPanel.Visible = ApiSession.IsManager;
             var today = DateTimeOffset.Now.Date;
 
             var todayOnline = online.Where(item => item.ThoiGianTao.LocalDateTime.Date == today).ToList();
             var todayOrders = orders.Where(item => item.ThoiGianTao.Date == today).ToList();
-            _lblDoanhThu.Text = (todayOnline.Sum(item => item.TongTien) + todayOrders.Sum(item => item.TongTien)).ToString("N0") + " đ";
+            // Doanh thu chỉ tính từ các hóa đơn đã thanh toán.
+        if (ApiSession.IsManager)
+        {
+        try
+        {
+        var doanhThu = await _thanhToanApiService.GetTodayRevenueAsync();
+        _lblDoanhThu.Text = $"{doanhThu:N0} đ";
+        }
+        catch (HttpRequestException)
+        {
+        _lblDoanhThu.Text = "Lỗi tải doanh thu";
+        }
+        }
+        else
+        {
+                // Nhân viên không có quyền xem doanh thu.
+            _lblDoanhThu.Text = "—";
+        }
             _lblDonHang.Text = (todayOnline.Count + todayOrders.Count).ToString("N0");
             _lblChoXuLy.Text = online.Count(item => item.TrangThaiDon == "ChoXacNhan").ToString("N0");
             _lblDatBan.Text = bookings.Count(item => item.TrangThai == "ChoXacNhan").ToString("N0");
             _lblBanDangPhucVu.Text = tables.Count(item => item.TrangThaiHoatDong && item.MaBan > 0).ToString("N0");
             _lblTonThap.Text = lowStock.Count.ToString("N0");
+
+            if (ApiSession.IsManager)
+            {
+                var reportYear = today.Year;
+                var monthlyRevenue = await TryGetAsync(
+                    () => _thanhToanApiService.GetMonthlyRevenueAsync(reportYear));
+                var bestSelling = await TryGetAsync(
+                    () => _thanhToanApiService.GetBestSellingDishesAsync(
+                        reportYear,
+                        today.Month));
+                _dgvDoanhThu.DataSource = monthlyRevenue;
+                _dgvMonBanChay.DataSource = bestSelling;
+            }
 
             _dgvDonOnline.DataSource = online
                 .Where(item => item.TrangThaiDon == "ChoXacNhan" || item.TrangThaiDon == "DangPhucVu")
@@ -99,12 +136,13 @@ public sealed class DashboardControl : UserControl
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 3,
+            RowCount = 4,
             Padding = new Padding(12)
         };
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 72));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 122));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
 
         var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -144,11 +182,36 @@ public sealed class DashboardControl : UserControl
         tables.Controls.Add(_dgvDonOnline, 0, 1);
         tables.Controls.Add(_dgvDatBan, 1, 1);
         root.Controls.Add(tables, 0, 2);
+
+        _reportsPanel.Dock = DockStyle.Fill;
+        _reportsPanel.ColumnCount = 2;
+        _reportsPanel.RowCount = 2;
+        _reportsPanel.Padding = new Padding(0, 8, 0, 0);
+        _reportsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        _reportsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        _reportsPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        _reportsPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        _reportsPanel.Controls.Add(CreateSectionLabel("Doanh thu theo tháng (năm nay)"), 0, 0);
+        _reportsPanel.Controls.Add(CreateSectionLabel("Món bán chạy tháng này"), 1, 0);
+        _reportsPanel.Controls.Add(_dgvDoanhThu, 0, 1);
+        _reportsPanel.Controls.Add(_dgvMonBanChay, 1, 1);
+        root.Controls.Add(_reportsPanel, 0, 3);
         Controls.Add(root);
         _lblTrangThai.Dock = DockStyle.Bottom;
         _lblTrangThai.Height = 24;
         _lblTrangThai.TextAlign = ContentAlignment.MiddleLeft;
         Controls.Add(_lblTrangThai);
+    }
+
+    private void ConfigureReportGrids()
+    {
+        ConfigureGrid(_dgvDoanhThu);
+        ConfigureGrid(_dgvMonBanChay);
+        AddColumn(_dgvDoanhThu, nameof(MonthlyRevenueDto.Month), "Tháng", 60);
+        AddColumn(_dgvDoanhThu, nameof(MonthlyRevenueDto.Revenue), "Doanh thu", 100, "N0");
+        AddColumn(_dgvMonBanChay, nameof(BestSellingDishDto.TenMon), "Món", 140);
+        AddColumn(_dgvMonBanChay, nameof(BestSellingDishDto.SoLuong), "Số lượng", 75, "N0");
+        AddColumn(_dgvMonBanChay, nameof(BestSellingDishDto.DoanhThu), "Doanh thu", 100, "N0");
     }
 
     private void ConfigureOnlineGrid()

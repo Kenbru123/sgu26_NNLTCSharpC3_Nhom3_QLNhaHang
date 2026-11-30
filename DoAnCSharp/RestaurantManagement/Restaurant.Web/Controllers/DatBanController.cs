@@ -26,7 +26,12 @@ public sealed class DatBanController : Controller
             ViewData["SuccessMessage"] = successMessage;
         }
 
-        return View(new DatBanViewModel { LichSu = history });
+        var model = new DatBanViewModel { LichSu = history };
+        model.BanTrong = await GetAvailableTablesAsync(
+            model.ThoiGianDen,
+            model.SoLuongKhach,
+            cancellationToken);
+        return View(model);
     }
 
     [HttpPost]
@@ -38,6 +43,10 @@ public sealed class DatBanController : Controller
         if (!ModelState.IsValid)
         {
             model.LichSu = await GetHistoryAsync(cancellationToken);
+            model.BanTrong = await GetAvailableTablesAsync(
+                model.ThoiGianDen,
+                model.SoLuongKhach,
+                cancellationToken);
             return View(model);
         }
 
@@ -48,6 +57,7 @@ public sealed class DatBanController : Controller
                 {
                     ThoiGianDen = model.ThoiGianDen,
                     SoLuongKhach = model.SoLuongKhach,
+                    MaBan = model.MaBan,
                     GhiChu = model.GhiChu
                 },
                 cancellationToken);
@@ -60,6 +70,10 @@ public sealed class DatBanController : Controller
         {
             ModelState.AddModelError(string.Empty, exception.Message);
             model.LichSu = await GetHistoryAsync(cancellationToken);
+            model.BanTrong = await GetAvailableTablesAsync(
+                model.ThoiGianDen,
+                model.SoLuongKhach,
+                cancellationToken);
             return View(model);
         }
     }
@@ -68,5 +82,23 @@ public sealed class DatBanController : Controller
         CancellationToken cancellationToken)
     {
         return await _datBanApiService.GetMyReservationsAsync(cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<DatBanTableOption>> GetAvailableTablesAsync(
+        DateTime thoiGianDen,
+        int soLuongKhach,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _datBanApiService.GetAvailableTablesAsync(
+                thoiGianDen,
+                soLuongKhach,
+                cancellationToken);
+        }
+        catch (HttpRequestException)
+        {
+            return [];
+        }
     }
 }

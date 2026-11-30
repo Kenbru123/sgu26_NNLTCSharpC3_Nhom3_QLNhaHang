@@ -75,7 +75,11 @@ else
                         </div>
                         <form asp-controller="Cart" asp-action="Add" method="post">
                             <input type="hidden" name="foodId" value="@food.MaMon" />
-                            <button type="submit" class="btn btn-gold w-100">Thêm vào giỏ</button>
+                            <div class="menu-add-row">
+                                <label class="visually-hidden" for="quantity-@food.MaMon">Số lượng</label>
+                                <input id="quantity-@food.MaMon" type="number" name="quantity" value="1" min="1" max="99" class="form-control" aria-label="Số lượng @food.TenMon" />
+                                <button type="submit" class="btn btn-gold flex-grow-1">Thêm vào giỏ</button>
+                            </div>
                         </form>
                     </div>
                 </article>

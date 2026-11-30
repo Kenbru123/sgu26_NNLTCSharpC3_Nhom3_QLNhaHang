@@ -10,7 +10,7 @@ public sealed class OnlineOrderApiService
 
     public OnlineOrderApiService()
     {
-        _httpClient = new HttpClient { BaseAddress = new Uri("https://localhost:7053/") };
+        _httpClient = new HttpClient { BaseAddress = new Uri("http://localhost:5080/") };
         ApiSession.ApplyAuthorization(_httpClient);
     }
 

@@ -9,6 +9,11 @@ public interface IDatBanApiService
         CreateDatBanRequest request,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<DatBanTableOption>> GetAvailableTablesAsync(
+        DateTime thoiGianDen,
+        int soLuongKhach,
+        CancellationToken cancellationToken);
+
     Task<IReadOnlyList<DatBanResponse>> GetMyReservationsAsync(
         CancellationToken cancellationToken);
 }

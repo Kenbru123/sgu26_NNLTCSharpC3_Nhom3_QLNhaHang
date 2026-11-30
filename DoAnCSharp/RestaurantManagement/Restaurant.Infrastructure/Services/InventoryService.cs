@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Application.DTOs;
 using Restaurant.Application.Interfaces;
@@ -366,6 +367,24 @@ public sealed class InventoryService : IInventoryService
             .Distinct()
             .ToArray();
 
+        if (request.ChiTiet.Any(item =>
+                item.MaNguyenLieu <= 0 || item.SoLuong <= 0))
+        {
+            throw new ArgumentException("Số lượng xuất kho không hợp lệ.");
+        }
+
+        var issueItems = request.ChiTiet
+            .GroupBy(item => item.MaNguyenLieu)
+            .Select(group => new
+            {
+                MaNguyenLieu = group.Key,
+                SoLuong = group.Sum(item => item.SoLuong)
+            })
+            .ToList();
+
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var ingredients = await _context.NguyenLieus
             .AsNoTracking()
             .Where(item => ingredientIds.Contains(item.MaNguyenLieu))
@@ -377,13 +396,8 @@ public sealed class InventoryService : IInventoryService
             throw new KeyNotFoundException("Một hoặc nhiều nguyên liệu không tồn tại.");
         }
 
-        foreach (var item in request.ChiTiet)
+        foreach (var item in issueItems)
         {
-            if (item.MaNguyenLieu <= 0 || item.SoLuong <= 0)
-            {
-                throw new ArgumentException("Số lượng xuất kho không hợp lệ.");
-            }
-
             var available = await GetAvailableQuantityAsync(
                 item.MaNguyenLieu,
                 cancellationToken);
@@ -409,7 +423,7 @@ public sealed class InventoryService : IInventoryService
         _context.PhieuXuatKhos.Add(receipt);
         await _context.SaveChangesAsync(cancellationToken);
 
-        foreach (var item in request.ChiTiet)
+        foreach (var item in issueItems)
         {
             _context.ChiTietPhieuXuats.Add(new ChiTietPhieuXuat
             {
@@ -420,6 +434,7 @@ public sealed class InventoryService : IInventoryService
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await BuildIssueDtoAsync(receipt.MaPhieuXuat, cancellationToken);
     }
 
@@ -434,6 +449,9 @@ public sealed class InventoryService : IInventoryService
             throw new ArgumentException("Trạng thái phiếu nhập không hợp lệ.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var receipt = await _context.PhieuNhapKhos
             .SingleOrDefaultAsync(
                 item => item.MaPhieuNhap == receiptId,
@@ -444,8 +462,15 @@ public sealed class InventoryService : IInventoryService
             return null;
         }
 
+        if (!IsValidReceiptTransition(receipt.TrangThai, trangThai))
+        {
+            throw new InvalidOperationException(
+                $"Không thể chuyển phiếu nhập từ {receipt.TrangThai} sang {trangThai}.");
+        }
+
         receipt.TrangThai = trangThai;
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await BuildReceiptDtoAsync(receipt.MaPhieuNhap, cancellationToken);
     }
 
@@ -460,6 +485,9 @@ public sealed class InventoryService : IInventoryService
             throw new ArgumentException("Trạng thái phiếu xuất không hợp lệ.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var receipt = await _context.PhieuXuatKhos
             .SingleOrDefaultAsync(
                 item => item.MaPhieuXuat == receiptId,
@@ -470,9 +498,50 @@ public sealed class InventoryService : IInventoryService
             return null;
         }
 
+        if (!IsValidReceiptTransition(receipt.TrangThai, trangThai))
+        {
+            throw new InvalidOperationException(
+                $"Không thể chuyển phiếu xuất từ {receipt.TrangThai} sang {trangThai}.");
+        }
+
+        if (trangThai == "XacNhan")
+        {
+            var details = await _context.ChiTietPhieuXuats
+                .Where(item => item.MaPhieuXuat == receiptId)
+                .GroupBy(item => item.MaNguyenLieu)
+                .Select(group => new
+                {
+                    MaNguyenLieu = group.Key,
+                    SoLuong = group.Sum(item => item.SoLuongXuat)
+                })
+                .ToListAsync(cancellationToken);
+
+            foreach (var item in details)
+            {
+                var available = await GetAvailableQuantityAsync(
+                    item.MaNguyenLieu,
+                    cancellationToken);
+                if (available < item.SoLuong)
+                {
+                    throw new InvalidOperationException(
+                        "Không đủ tồn kho để xác nhận phiếu xuất.");
+                }
+            }
+        }
+
         receipt.TrangThai = trangThai;
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await BuildIssueDtoAsync(receipt.MaPhieuXuat, cancellationToken);
+    }
+
+    private static bool IsValidReceiptTransition(string current, string next)
+    {
+        return current switch
+        {
+            "Nhap" => next is "XacNhan" or "Huy",
+            _ => false
+        };
     }
 
     private async Task<decimal> GetAvailableQuantityAsync(

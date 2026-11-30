@@ -9,7 +9,7 @@ public sealed class DatBanApiService
 {
     private readonly HttpClient _httpClient = new()
     {
-        BaseAddress = new Uri("https://localhost:7053/")
+        BaseAddress = new Uri("http://localhost:5080/")
     };
 
     public DatBanApiService()

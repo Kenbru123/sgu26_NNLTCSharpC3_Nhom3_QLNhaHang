@@ -10,6 +10,8 @@ namespace Restaurant.Infrastructure.Services;
 // Tạo và quản lý đơn online gồm giao hàng tận nơi hoặc khách tự nhận tại quầy.
 public sealed class OnlineOrderService : IOnlineOrderService
 {
+    private const decimal DeliveryFee = 20_000m;
+
     private readonly RestaurantDbContext _context;
 
     public OnlineOrderService(RestaurantDbContext context)
@@ -78,6 +80,9 @@ public sealed class OnlineOrderService : IOnlineOrderService
             throw new ArgumentException("Trạng thái giao hàng không hợp lệ.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var order = await _context.DonHangs.SingleOrDefaultAsync(
             item => item.MaDonHang == id && item.LoaiDon == "OnlineGiaoHang",
             cancellationToken);
@@ -86,9 +91,40 @@ public sealed class OnlineOrderService : IOnlineOrderService
             return null;
         }
 
+        var invoice = await _context.HoaDons
+            .SingleOrDefaultAsync(item => item.MaDonHang == id, cancellationToken);
+        if (invoice?.TrangThaiThanhToan != "DaThanhToan")
+        {
+            throw new InvalidOperationException(
+                "Chỉ đơn hàng đã thanh toán mới được cập nhật trạng thái giao hàng.");
+        }
+
+        var statusOrder = new Dictionary<string, int>
+        {
+            ["ChoLayHang"] = 0,
+            ["DangGiao"] = 1,
+            ["DaGiao"] = 2,
+            ["DaNhan"] = 3,
+            ["HoanTat"] = 4
+        };
+        var currentStatus = string.IsNullOrWhiteSpace(order.TrangThaiGiao)
+            ? "ChoLayHang"
+            : order.TrangThaiGiao;
+        if (statusOrder.TryGetValue(currentStatus, out var currentOrder) &&
+            statusOrder[status] < currentOrder)
+        {
+            throw new InvalidOperationException(
+                "Trạng thái giao hàng không được quay ngược.");
+        }
+
         order.TrangThaiGiao = status;
+        if (status is "DaNhan" or "HoanTat")
+        {
+            order.TrangThaiDon = "HoanTat";
+        }
 
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await GetByIdAsync(id, cancellationToken);
     }
 
@@ -127,6 +163,9 @@ public sealed class OnlineOrderService : IOnlineOrderService
             throw new ArgumentException("Trạng thái đơn online phải là Đang phục vụ hoặc Đã hủy.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var order = await _context.DonHangs.SingleOrDefaultAsync(
             item => item.MaDonHang == id &&
                     (item.LoaiDon == "OnlineGiaoHang" || item.LoaiDon == "OnlineNhanTaiQuay"),
@@ -146,8 +185,23 @@ public sealed class OnlineOrderService : IOnlineOrderService
             throw new InvalidOperationException("Chỉ đơn đang chờ xác nhận mới được xác nhận hoặc hủy.");
         }
 
+        if (status == "DaHuy")
+        {
+            var invoice = await _context.HoaDons
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    item => item.MaDonHang == id,
+                    cancellationToken);
+            if (invoice?.TrangThaiThanhToan == "DaThanhToan")
+            {
+                throw new InvalidOperationException(
+                    "Đơn online đã thanh toán, không thể hủy khi chưa có quy trình hoàn tiền.");
+            }
+        }
+
         order.TrangThaiDon = status;
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await GetByIdAsync(id, cancellationToken);
     }
 
@@ -224,7 +278,9 @@ public sealed class OnlineOrderService : IOnlineOrderService
             DiaChiGiao = request.LoaiDon == "OnlineGiaoHang"
                 ? request.DiaChiGiao?.Trim()
                 : null,
-            PhiGiao = 0m,
+            PhiGiao = request.LoaiDon == "OnlineGiaoHang"
+                ? DeliveryFee
+                : 0m,
             TrangThaiDon = "ChoXacNhan",
             TrangThaiGiao = request.LoaiDon == "OnlineGiaoHang" ? "ChoLayHang" : null,
             ThoiGianTao = DateTime.Now,
@@ -256,6 +312,32 @@ public sealed class OnlineOrderService : IOnlineOrderService
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        // Đơn online được thanh toán ngay khi đặt, nên tạo hóa đơn để doanh thu được ghi nhận.
+        var subtotal = responseItems.Sum(item => item.ThanhTien);
+        var employeeId = await _context.NhanViens
+            .Where(employee => employee.TrangThaiLamViec)
+            .OrderBy(employee => employee.MaNhanVien)
+            .Select(employee => (int?)employee.MaNhanVien)
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? throw new InvalidOperationException(
+                "Chưa có nhân viên đang làm việc để lập hóa đơn online.");
+        _context.HoaDons.Add(new HoaDon
+        {
+            MaDonHang = order.MaDonHang,
+            MaNhanVienLap = employeeId,
+            ThoiGianLap = DateTime.UtcNow,
+            ThoiGianThanhToan = DateTime.UtcNow,
+            TienHang = subtotal,
+            PhiGiaoChot = order.PhiGiao,
+            TyLeVAT = 0m,
+            TienVAT = 0m,
+            TongThanhToan = subtotal + order.PhiGiao,
+            PhuongThucThanhToan = "Online",
+            TrangThaiThanhToan = "DaThanhToan"
+        });
+        await _context.SaveChangesAsync(cancellationToken);
+
         var response = new OnlineOrderResponse(
             order.MaDonHang,
             order.LoaiDon,
@@ -267,7 +349,7 @@ public sealed class OnlineOrderService : IOnlineOrderService
             order.PhiGiao,
             new DateTimeOffset(
                 DateTime.SpecifyKind(order.ThoiGianTao, DateTimeKind.Local)),
-            responseItems.Sum(item => item.ThanhTien) + order.PhiGiao,
+            subtotal + order.PhiGiao,
             responseItems);
         await transaction.CommitAsync(cancellationToken);
 
@@ -331,30 +413,23 @@ public sealed class OnlineOrderService : IOnlineOrderService
             items);
     }
 
-    public async Task<IReadOnlyList<OnlineOrderResponse>> LookupAsync(
+    public async Task<OnlineOrderResponse?> LookupAsync(
+        int orderId,
         string phoneNumber,
         CancellationToken cancellationToken)
     {
         var normalizedPhone = phoneNumber.Trim();
-        var orderIds = await _context.DonHangs
+        var matchingOrderId = await _context.DonHangs
             .AsNoTracking()
             .Where(order =>
+                order.MaDonHang == orderId &&
                 order.SDTNguoiNhan == normalizedPhone &&
                 (order.LoaiDon == "OnlineGiaoHang" || order.LoaiDon == "OnlineNhanTaiQuay"))
-            .OrderByDescending(order => order.ThoiGianTao)
-            .Select(order => order.MaDonHang)
-            .ToListAsync(cancellationToken);
+            .Select(order => (int?)order.MaDonHang)
+            .SingleOrDefaultAsync(cancellationToken);
 
-        var orders = new List<OnlineOrderResponse>(orderIds.Count);
-        foreach (var orderId in orderIds)
-        {
-            var order = await GetByIdAsync(orderId, cancellationToken);
-            if (order is not null)
-            {
-                orders.Add(order);
-            }
-        }
-
-        return orders;
+        return matchingOrderId is null
+            ? null
+            : await GetByIdAsync(matchingOrderId.Value, cancellationToken);
     }
 }

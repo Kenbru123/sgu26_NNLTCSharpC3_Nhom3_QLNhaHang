@@ -66,6 +66,16 @@ public sealed class AccountsController : ControllerBase
         return ToActionResult(result);
     }
 
+    [HttpPut("{accountId:int}/profile")]
+    public async Task<IActionResult> UpdateProfile(
+        int accountId,
+        [FromBody] UpdateEmployeeProfileRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _accountService.UpdateEmployeeProfileAsync(accountId, request, cancellationToken);
+        return ToActionResult(result);
+    }
+
     [HttpPatch("{accountId:int}/status")]
     public async Task<IActionResult> UpdateStatus(
         int accountId,

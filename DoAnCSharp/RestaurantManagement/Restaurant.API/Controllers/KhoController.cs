@@ -57,10 +57,6 @@ public sealed class KhoController : ControllerBase
         {
             return BadRequest(new ProblemDetails { Title = exception.Message });
         }
-        catch (InvalidOperationException exception)
-        {
-            return Conflict(new ProblemDetails { Title = exception.Message });
-        }
     }
 
     [HttpPut("nguyen-lieu/{id:int}")]
@@ -164,6 +160,10 @@ public sealed class KhoController : ControllerBase
         {
             return BadRequest(new ProblemDetails { Title = exception.Message });
         }
+        catch (InvalidOperationException exception)
+        {
+            return Conflict(new ProblemDetails { Title = exception.Message });
+        }
     }
 
     [HttpPatch("xuat/{receiptId:int}/trang-thai")]
@@ -183,6 +183,10 @@ public sealed class KhoController : ControllerBase
         catch (ArgumentException exception)
         {
             return BadRequest(new ProblemDetails { Title = exception.Message });
+        }
+        catch (InvalidOperationException exception)
+        {
+            return Conflict(new ProblemDetails { Title = exception.Message });
         }
     }
 }

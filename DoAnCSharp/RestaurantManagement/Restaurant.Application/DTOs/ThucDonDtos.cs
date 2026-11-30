@@ -75,6 +75,9 @@ public sealed record OnlineOrderItemRequest(
 
 public sealed record GuestOrderLookupRequest
 {
+    [Range(1, int.MaxValue)]
+    public int MaDonHang { get; init; }
+
     [Required, Phone, StringLength(20, MinimumLength = 7)]
     public required string SDTNguoiNhan { get; init; }
 }

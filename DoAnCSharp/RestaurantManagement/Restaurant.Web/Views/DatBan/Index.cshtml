@@ -34,8 +34,20 @@
 						</div>
 						<div class="mb-3">
 							<label asp-for="SoLuongKhach" class="form-label"></label>
-							<input asp-for="SoLuongKhach" class="form-control" min="1" max="100" />
+							<input asp-for="SoLuongKhach" class="form-control" min="1" max="100" onkeydown="return event.key !== '-'" oninput="this.value=this.value.replace(/-/g,'')" />
 							<span asp-validation-for="SoLuongKhach" class="text-danger"></span>
+						</div>
+						<div class="mb-3">
+							<label asp-for="MaBan" class="form-label"></label>
+							<select asp-for="MaBan" class="form-select">
+								<option value="">Nhà hàng tự sắp xếp bàn phù hợp</option>
+								@foreach (var table in Model.BanTrong)
+								{
+									<option value="@table.MaBan">@table.TenBan - @table.TenKhuVuc (@table.SoCho chỗ)</option>
+								}
+							</select>
+							<div class="form-text">Danh sách chỉ gồm bàn còn trống và đủ chỗ tại thời gian đã chọn.</div>
+							<span asp-validation-for="MaBan" class="text-danger"></span>
 						</div>
 						<div class="mb-4">
 							<label asp-for="GhiChu" class="form-label"></label>

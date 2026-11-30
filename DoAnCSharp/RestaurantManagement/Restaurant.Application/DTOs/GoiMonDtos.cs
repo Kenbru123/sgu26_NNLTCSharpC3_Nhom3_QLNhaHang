@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Restaurant.Application.DTOs;
 
 // DTO và request phục vụ quy trình gọi món tại bàn, cập nhật bếp và thanh toán tại quầy.
@@ -67,11 +69,12 @@ public sealed record TaoPhieuGoiMonRequest(int MaBan, string? GhiChu);
 public sealed record CapNhatPhieuGoiMonRequest(string? GhiChu);
 
 public sealed record ThemMonVaoPhieuRequest(
-    int MaMon,
-    int SoLuong,
+    [param: Range(1, int.MaxValue)] int MaMon,
+    [param: Range(1, int.MaxValue)] int SoLuong,
     string? GhiChuMon);
 
-public sealed record CapNhatSoLuongMonRequest(int SoLuong);
+public sealed record CapNhatSoLuongMonRequest(
+    [param: Range(1, int.MaxValue)] int SoLuong);
 
 public sealed record CapNhatTrangThaiPhieuRequest(
     string TrangThaiDon,
@@ -79,6 +82,6 @@ public sealed record CapNhatTrangThaiPhieuRequest(
 
 public sealed record ThanhToanPhieuRequest(
     string PhuongThucThanhToan,
-    decimal TyLeVAT);
+    [param: Range(typeof(decimal), "0", "100")] decimal TyLeVAT);
 
 public sealed record CapNhatTrangThaiMonRequest(string TrangThaiCheBien);

@@ -116,6 +116,7 @@ public sealed class BanAnController : ControllerBase
 
     /// <summary>Changes whether a restaurant table is active when it is not in use.</summary>
     [HttpPatch("{id:int}/trang-thai")]
+    [Authorize(Roles = RestaurantRoles.Manager)]
     [ProducesResponseType<BanAnDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

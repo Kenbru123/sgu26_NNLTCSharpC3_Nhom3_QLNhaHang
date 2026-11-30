@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Application.DTOs;
 using Restaurant.Application.Interfaces;
@@ -52,6 +53,11 @@ public sealed class PaymentService : IPaymentService
         PaymentInvoiceRequest request,
         CancellationToken cancellationToken)
     {
+        if (orderId <= 0 || employeeId <= 0)
+        {
+            throw new ArgumentException("Mã đơn hàng và nhân viên phải lớn hơn 0.");
+        }
+
         if (string.IsNullOrWhiteSpace(request.PhuongThucThanhToan))
         {
             throw new ArgumentException("Vui lòng chọn phương thức thanh toán.");
@@ -70,6 +76,9 @@ public sealed class PaymentService : IPaymentService
                 "VAT phải nằm trong khoảng 0-100% và có tối đa 2 chữ số thập phân.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var order = await _context.DonHangs
             .SingleOrDefaultAsync(
                 item => item.MaDonHang == orderId,
@@ -78,6 +87,11 @@ public sealed class PaymentService : IPaymentService
         if (order is null)
         {
             throw new KeyNotFoundException("Đơn hàng không tồn tại.");
+        }
+
+        if (order.TrangThaiDon is "DaHuy" or "HoanThanh")
+        {
+            throw new InvalidOperationException("Không thể thanh toán đơn đã hủy hoặc đã hoàn tất.");
         }
 
         var hasItems = await _context.ChiTietDonHangs
@@ -105,6 +119,11 @@ public sealed class PaymentService : IPaymentService
                 item => item.MaDonHang == orderId,
                 cancellationToken);
 
+        if (invoice?.TrangThaiThanhToan == "DaThanhToan")
+        {
+            throw new InvalidOperationException("Đơn hàng đã được thanh toán, không thể thanh toán lần nữa.");
+        }
+
         if (invoice is null)
         {
             invoice = new HoaDon
@@ -123,10 +142,10 @@ public sealed class PaymentService : IPaymentService
             : invoice.ThoiGianLap;
         invoice.ThoiGianThanhToan = now;
         invoice.TienHang = subtotal;
-        invoice.PhiGiaoChot = 0m;
+        invoice.PhiGiaoChot = order.LoaiDon == "OnlineGiaoHang" ? order.PhiGiao : 0m;
         invoice.TyLeVAT = request.TyLeVAT;
         invoice.TienVAT = vatAmount;
-        invoice.TongThanhToan = subtotal + vatAmount;
+        invoice.TongThanhToan = subtotal + invoice.PhiGiaoChot + vatAmount;
         invoice.PhuongThucThanhToan = paymentMethod;
         invoice.TrangThaiThanhToan = "DaThanhToan";
 
@@ -139,6 +158,7 @@ public sealed class PaymentService : IPaymentService
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return new HoaDonDto(
             invoice.MaHoaDon,
@@ -176,6 +196,9 @@ public sealed class PaymentService : IPaymentService
             throw new ArgumentException("Trạng thái giao hàng không hợp lệ.");
         }
 
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
         var order = await _context.DonHangs
             .SingleOrDefaultAsync(
                 item => item.MaDonHang == orderId,
@@ -192,6 +215,32 @@ public sealed class PaymentService : IPaymentService
                 "Chỉ đơn hàng giao tận nơi mới có thể cập nhật trạng thái giao hàng.");
         }
 
+        var invoice = await _context.HoaDons
+            .SingleOrDefaultAsync(item => item.MaDonHang == orderId, cancellationToken);
+        if (invoice?.TrangThaiThanhToan != "DaThanhToan")
+        {
+            throw new InvalidOperationException(
+                "Chỉ đơn hàng đã thanh toán mới được cập nhật trạng thái giao hàng.");
+        }
+
+        var statusOrder = new Dictionary<string, int>
+        {
+            ["ChoLayHang"] = 0,
+            ["DangGiao"] = 1,
+            ["DaGiao"] = 2,
+            ["DaNhan"] = 3,
+            ["HoanTat"] = 4
+        };
+        var currentStatus = string.IsNullOrWhiteSpace(order.TrangThaiGiao)
+            ? "ChoLayHang"
+            : order.TrangThaiGiao;
+        if (statusOrder.TryGetValue(currentStatus, out var currentOrder) &&
+            statusOrder[normalized] < currentOrder)
+        {
+            throw new InvalidOperationException(
+                "Trạng thái giao hàng không được quay ngược.");
+        }
+
         order.TrangThaiGiao = normalized;
         if (normalized is "DaNhan" or "HoanTat")
         {
@@ -199,6 +248,7 @@ public sealed class PaymentService : IPaymentService
         }
 
         await _context.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return await GetInvoiceAsync(orderId, cancellationToken);
     }
 }

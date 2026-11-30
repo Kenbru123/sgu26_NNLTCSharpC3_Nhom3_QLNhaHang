@@ -31,7 +31,8 @@ public interface IOnlineOrderService
         int id,
         CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<OnlineOrderResponse>> LookupAsync(
+    Task<OnlineOrderResponse?> LookupAsync(
+        int orderId,
         string phoneNumber,
         CancellationToken cancellationToken);
 }

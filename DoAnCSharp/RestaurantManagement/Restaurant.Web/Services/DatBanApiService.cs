@@ -30,6 +30,19 @@ public sealed class DatBanApiService : IDatBanApiService
                    "API không trả về thông tin đặt bàn.");
     }
 
+    public async Task<IReadOnlyList<DatBanTableOption>> GetAvailableTablesAsync(
+        DateTime thoiGianDen,
+        int soLuongKhach,
+        CancellationToken cancellationToken)
+    {
+        var query = $"api/dat-ban/ban-trong?thoiGianDen={Uri.EscapeDataString(thoiGianDen.ToString("O"))}&soLuongKhach={soLuongKhach}";
+        using var response = await _httpClient.GetAsync(query, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+        return await response.Content.ReadFromJsonAsync<List<DatBanTableOption>>(
+                   cancellationToken: cancellationToken)
+               ?? [];
+    }
+
     public async Task<IReadOnlyList<DatBanResponse>> GetMyReservationsAsync(
         CancellationToken cancellationToken)
     {

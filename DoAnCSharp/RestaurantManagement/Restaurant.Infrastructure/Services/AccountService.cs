@@ -158,6 +158,38 @@ public sealed class AccountService : IAccountService
         return AccountResult.Success(MapToResponse(accountData.Account, accountData.Employee, role));
     }
 
+    public async Task<AccountResult> UpdateEmployeeProfileAsync(
+        int accountId,
+        UpdateEmployeeProfileRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var account = await GetEmployeeAccountAsync(accountId, cancellationToken);
+        if (account is null)
+        {
+            return AccountResult.Failed("Không tìm thấy tài khoản nhân viên.");
+        }
+
+        var fullName = request.FullName.Trim();
+        if (string.IsNullOrWhiteSpace(fullName))
+        {
+            return AccountResult.Failed("Họ tên là bắt buộc.");
+        }
+
+        var accountData = account.Value;
+        accountData.Employee.HoTen = fullName;
+        accountData.Employee.SDT = string.IsNullOrWhiteSpace(request.PhoneNumber)
+            ? null
+            : request.PhoneNumber.Trim();
+        accountData.Employee.NgaySinh = request.BirthDate;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        var role = await _dbContext.VaiTros
+            .AsNoTracking()
+            .SingleAsync(item => item.MaVaiTro == accountData.Account.MaVaiTro, cancellationToken);
+
+        return AccountResult.Success(MapToResponse(accountData.Account, accountData.Employee, role));
+    }
+
     public async Task<AccountResult> UpdateStatusAsync(
         int accountId,
         UpdateAccountStatusRequest request,

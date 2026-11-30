@@ -11,7 +11,7 @@
     <p class="text-secondary mb-0">Cho chúng tôi biết cách bạn muốn nhận món ăn.</p>
 </div>
 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-<form asp-action="Checkout" method="post" class="checkout-card row g-3">
+<form asp-action="Checkout" method="post" class="checkout-card row g-3" data-submit-lock>
     <div class="col-12">
         <label asp-for="LoaiDon" class="form-label">Cách nhận món</label>
         <select asp-for="LoaiDon" class="form-select" id="orderType">
