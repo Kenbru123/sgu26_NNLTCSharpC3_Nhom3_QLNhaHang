@@ -161,6 +161,8 @@ public sealed class CheBienControl : UserControl
         try
         {
             var queue = await _apiService.GetKitchenQueueAsync();
+            _dgvMonCho.CurrentCell = null;
+            _dgvMonCho.ClearSelection();
             _dgvMonCho.DataSource = queue;
             var rowToSelect = queue.FindIndex(
                 item => item.MaChiTietDonHang == selectedDetailId);
@@ -169,7 +171,9 @@ public sealed class CheBienControl : UserControl
                 rowToSelect = 0;
             }
 
-            if (rowToSelect >= 0)
+            if (rowToSelect >= 0 &&
+                rowToSelect < _dgvMonCho.Rows.Count &&
+                _dgvMonCho.Columns.Count > 0)
             {
                 _dgvMonCho.Rows[rowToSelect].Selected = true;
                 _dgvMonCho.CurrentCell = _dgvMonCho.Rows[rowToSelect].Cells[0];
