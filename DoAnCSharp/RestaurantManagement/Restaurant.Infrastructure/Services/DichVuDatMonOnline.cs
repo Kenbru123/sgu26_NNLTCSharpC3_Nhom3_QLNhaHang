@@ -413,30 +413,23 @@ public sealed class OnlineOrderService : IOnlineOrderService
             items);
     }
 
-    public async Task<IReadOnlyList<OnlineOrderResponse>> LookupAsync(
+    public async Task<OnlineOrderResponse?> LookupAsync(
+        int orderId,
         string phoneNumber,
         CancellationToken cancellationToken)
     {
         var normalizedPhone = phoneNumber.Trim();
-        var orderIds = await _context.DonHangs
+        var matchingOrderId = await _context.DonHangs
             .AsNoTracking()
             .Where(order =>
+                order.MaDonHang == orderId &&
                 order.SDTNguoiNhan == normalizedPhone &&
                 (order.LoaiDon == "OnlineGiaoHang" || order.LoaiDon == "OnlineNhanTaiQuay"))
-            .OrderByDescending(order => order.ThoiGianTao)
-            .Select(order => order.MaDonHang)
-            .ToListAsync(cancellationToken);
+            .Select(order => (int?)order.MaDonHang)
+            .SingleOrDefaultAsync(cancellationToken);
 
-        var orders = new List<OnlineOrderResponse>(orderIds.Count);
-        foreach (var orderId in orderIds)
-        {
-            var order = await GetByIdAsync(orderId, cancellationToken);
-            if (order is not null)
-            {
-                orders.Add(order);
-            }
-        }
-
-        return orders;
+        return matchingOrderId is null
+            ? null
+            : await GetByIdAsync(matchingOrderId.Value, cancellationToken);
     }
 }

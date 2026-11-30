@@ -51,9 +51,9 @@ public sealed class CartController : Controller
         }
 
         var orders = await _orderApiService.LookupAsync(model, cancellationToken);
-        if (orders is null || orders.Count == 0)
+        if (orders is null)
         {
-            ModelState.AddModelError(string.Empty, "Không tìm thấy đơn hàng phù hợp với số điện thoại.");
+            ModelState.AddModelError(string.Empty, "Không tìm thấy đơn hàng phù hợp với mã đơn và số điện thoại.");
             return View("~/Views/Cart/TraCuuDonHang.cshtml", model);
         }
 

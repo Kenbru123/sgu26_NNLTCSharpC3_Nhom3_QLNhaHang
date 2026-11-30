@@ -69,7 +69,7 @@ public sealed class OnlineOrderApiService : IOnlineOrderApiService
                ?? [];
     }
 
-    public async Task<IReadOnlyList<OnlineOrderResponse>?> LookupAsync(
+    public async Task<OnlineOrderResponse?> LookupAsync(
         GuestOrderLookupRequest request,
         CancellationToken cancellationToken)
     {
@@ -81,8 +81,8 @@ public sealed class OnlineOrderApiService : IOnlineOrderApiService
         }
 
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<List<OnlineOrderResponse>>(
+        return await response.Content.ReadFromJsonAsync<OnlineOrderResponse>(
                    cancellationToken: cancellationToken)
-               ?? throw new InvalidOperationException("API không trả về danh sách đơn hàng.");
+               ?? throw new InvalidOperationException("API không trả về thông tin đơn hàng.");
     }
 }

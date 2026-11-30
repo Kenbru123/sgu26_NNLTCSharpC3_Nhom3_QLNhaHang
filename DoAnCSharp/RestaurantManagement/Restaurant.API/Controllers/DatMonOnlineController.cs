@@ -140,16 +140,17 @@ public sealed class OnlineOrdersController : ControllerBase
 
     [HttpPost("tra-cuu")]
     [AllowAnonymous]
-    public async Task<ActionResult<IReadOnlyList<OnlineOrderResponse>>> Lookup(
+    public async Task<ActionResult<OnlineOrderResponse>> Lookup(
         GuestOrderLookupRequest request,
         CancellationToken cancellationToken)
     {
-        var orders = await _onlineOrderService.LookupAsync(
+        var order = await _onlineOrderService.LookupAsync(
+            request.MaDonHang,
             request.SDTNguoiNhan,
             cancellationToken);
 
-        return orders.Count == 0
+        return order is null
             ? NotFound(new ProblemDetails { Title = "Không tìm thấy đơn hàng phù hợp." })
-            : Ok(orders);
+            : Ok(order);
     }
 }
