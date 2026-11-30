@@ -10,11 +10,11 @@
 <p class="text-secondary">Nhập mã đơn hàng và số điện thoại người nhận để xác minh đơn hàng.</p>
 
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-<form asp-controller="Cart" asp-action="Lookup" method="post" class="lookup-card row g-3 col-md-7">
+<form asp-controller="Cart" asp-action="Lookup" method="post" class="lookup-card row g-3 col-md-7" data-submit-lock>
 	@Html.AntiForgeryToken()
 	<div class="col-12">
 		<label asp-for="MaDonHang" class="form-label">Mã đơn hàng</label>
-		<input asp-for="MaDonHang" class="form-control" inputmode="numeric" onkeydown="return event.key !== '-'" oninput="this.value=this.value.replace(/-/g,'')" />
+		<input asp-for="MaDonHang" class="form-control" inputmode="numeric" />
 		<span asp-validation-for="MaDonHang" class="text-danger"></span>
 	</div>
 	<div class="col-12">

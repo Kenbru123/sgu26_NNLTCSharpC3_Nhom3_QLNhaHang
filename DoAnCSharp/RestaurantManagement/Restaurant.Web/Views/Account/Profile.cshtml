@@ -21,7 +21,7 @@
 			<div class="card shadow-sm border-0 account-card">
 				<div class="card-body p-4">
 					<h2 class="h4 mb-4">Thông tin cá nhân</h2>
-					<form asp-action="UpdateProfile" method="post">
+					<form asp-action="UpdateProfile" method="post" data-submit-lock>
 						<div class="mb-3">
 							<label class="form-label">Tên đăng nhập</label>
 							<input value="@Model.UserName" class="form-control" readonly />
@@ -34,12 +34,12 @@
 						</div>
 						<div class="mb-3">
 							<label asp-for="SDT" class="form-label"></label>
-							<input asp-for="SDT" class="form-control" />
+							<input asp-for="SDT" class="form-control" autocomplete="tel" inputmode="tel" />
 							<span asp-validation-for="SDT" class="text-danger"></span>
 						</div>
 						<div class="mb-4">
 							<label asp-for="Email" class="form-label"></label>
-							<input asp-for="Email" class="form-control" />
+							<input asp-for="Email" class="form-control" autocomplete="email" inputmode="email" />
 							<span asp-validation-for="Email" class="text-danger"></span>
 						</div>
 						<button type="submit" class="btn btn-gold">Lưu thông tin</button>

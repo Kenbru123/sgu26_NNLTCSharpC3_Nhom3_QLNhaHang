@@ -126,7 +126,16 @@ public sealed class CartController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        await _cartApiService.UpdateAsync(foodId, quantity, cancellationToken);
+        try
+        {
+            await _cartApiService.UpdateAsync(foodId, quantity, cancellationToken);
+            TempData["CartMessage"] = "Đã cập nhật số lượng món.";
+        }
+        catch (HttpRequestException exception)
+        {
+            TempData["CartError"] = exception.Message;
+        }
+
         return RedirectToAction(nameof(Index));
     }
 
@@ -137,7 +146,16 @@ public sealed class CartController : Controller
         int foodId,
         CancellationToken cancellationToken)
     {
-        await _cartApiService.RemoveAsync(foodId, cancellationToken);
+        try
+        {
+            await _cartApiService.RemoveAsync(foodId, cancellationToken);
+            TempData["CartMessage"] = "Đã xóa món khỏi giỏ hàng.";
+        }
+        catch (HttpRequestException exception)
+        {
+            TempData["CartError"] = exception.Message;
+        }
+
         return RedirectToAction(nameof(Index));
     }
 
@@ -168,6 +186,11 @@ public sealed class CartController : Controller
             ModelState.AddModelError(
                 nameof(model.DiaChiGiao),
                 "Vui lòng nhập địa chỉ giao hàng.");
+        }
+
+        if (model.LoaiDon == "OnlineNhanTaiQuay")
+        {
+            model.DiaChiGiao = null;
         }
 
         if (!await HasAvailableItemsAsync(cancellationToken))

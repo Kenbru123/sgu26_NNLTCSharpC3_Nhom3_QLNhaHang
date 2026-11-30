@@ -8,10 +8,14 @@
 	<h1 class="display-5 mb-2">Kết quả tra cứu</h1>
 </div>
 
-	<section class="card shadow-sm mb-4">
+<div class="mb-3">
+	<a asp-action="Lookup" class="btn btn-outline-gold">Tra cứu đơn khác</a>
+</div>
+
+	<section class="card order-summary-card shadow-sm mb-4">
 		<div class="card-header d-flex justify-content-between align-items-center">
 				<strong>Đơn #@Model.MaDonHang</strong>
-				<span class="badge bg-success">@Model.TrangThaiDon</span>
+				<span class="order-status">@Model.TrangThaiDon</span>
 		</div>
 		<div class="card-body">
 			<div class="row mb-3">

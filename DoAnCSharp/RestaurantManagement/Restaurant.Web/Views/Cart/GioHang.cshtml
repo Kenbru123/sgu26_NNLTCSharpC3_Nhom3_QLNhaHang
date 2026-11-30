@@ -76,7 +76,7 @@ else
             </tfoot>
         </table>
     </div>
-    <div class="d-flex justify-content-between">
+    <div class="cart-actions d-flex justify-content-between gap-3">
         <a class="btn btn-outline-gold" asp-controller="Menu" asp-action="Index">Tiếp tục chọn món</a>
         @if (Model.Items.All(item => item.Food is not null))
         {
