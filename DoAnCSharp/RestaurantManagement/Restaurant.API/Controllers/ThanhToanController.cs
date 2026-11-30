@@ -9,7 +9,7 @@ using Restaurant.Infrastructure.Data;
 
 namespace Restaurant.API.Controllers;
 
-// API tra cứu hóa đơn, chốt thanh toán và cập nhật tiến trình giao hàng.
+/// <summary>API tra cứu hóa đơn, chốt thanh toán, báo cáo doanh thu và giao hàng.</summary>
 [ApiController]
 [Authorize(Roles = RestaurantRoles.ManagerOrEmployee)]
 [Route("api/thanh-toan")]
@@ -25,6 +25,8 @@ public sealed class ThanhToanController : ControllerBase
         _paymentService = paymentService;
         _context = context;
     }
+
+    /// <summary>Lấy doanh thu của ngày hiện tại theo múi giờ Việt Nam.</summary>
     [HttpGet("doanh-thu-hom-nay")]
     [Authorize(Policy = "ManagementOnly")]
     public async Task<ActionResult<decimal>> GetTodayRevenue(

@@ -8,7 +8,7 @@ using Restaurant.Application.Interfaces;
 
 namespace Restaurant.API.Controllers;
 
-// API cho nhân viên và bếp quản lý phiếu gọi món tại bàn, hàng đợi chế biến và thanh toán.
+/// <summary>API quản lý gọi món tại bàn, hàng đợi bếp và thanh toán.</summary>
 [ApiController]
 [Authorize(Roles = RestaurantRoles.ManagerOrEmployee)]
 [Route("api/goi-mon")]
@@ -20,6 +20,8 @@ public sealed class GoiMonController : ControllerBase
     {
         _goiMonService = goiMonService;
     }
+
+    /// <summary>Lấy danh sách bàn và phiếu đang mở tương ứng.</summary>
 
     [HttpGet("ban-an")]
     public async Task<ActionResult<IReadOnlyList<GoiMonBanDto>>> GetTables(

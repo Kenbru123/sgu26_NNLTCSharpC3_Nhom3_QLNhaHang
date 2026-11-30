@@ -58,6 +58,7 @@ public sealed class CartService : ICartService
         }
         else
         {
+            // Công thức số lượng sau khi thêm: số lượng cũ + số lượng mới, giới hạn tối đa 99.
             detail.SoLuong = Math.Min(detail.SoLuong + quantity, 99);
         }
 

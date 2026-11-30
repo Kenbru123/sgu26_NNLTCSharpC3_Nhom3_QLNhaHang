@@ -103,12 +103,15 @@ public sealed class PaymentService : IPaymentService
         }
 
         // Tính tiền hàng từ các dòng chi tiết trong database, không nhận tổng tiền từ client.
+        // Công thức tiền hàng: tổng của (số lượng từng món × đơn giá tại thời điểm đặt).
+        // Giá được đọc từ chi tiết đơn trong database để client không thể tự sửa tổng tiền.
         var subtotal = await _context.ChiTietDonHangs
             .Where(item => item.MaDonHang == orderId)
             .SumAsync(
                 item => (decimal?)(item.SoLuong * item.DonGia),
                 cancellationToken) ?? 0m;
 
+        // Công thức tiền VAT: tiền hàng × tỷ lệ VAT / 100, làm tròn 2 chữ số thập phân.
         var vatAmount = decimal.Round(
             subtotal * request.TyLeVAT / 100m,
             2,
@@ -145,6 +148,7 @@ public sealed class PaymentService : IPaymentService
         invoice.PhiGiaoChot = order.LoaiDon == "OnlineGiaoHang" ? order.PhiGiao : 0m;
         invoice.TyLeVAT = request.TyLeVAT;
         invoice.TienVAT = vatAmount;
+        // Công thức tổng thanh toán: tiền hàng + phí giao hàng đã chốt + tiền VAT.
         invoice.TongThanhToan = subtotal + invoice.PhiGiaoChot + vatAmount;
         invoice.PhuongThucThanhToan = paymentMethod;
         invoice.TrangThaiThanhToan = "DaThanhToan";
