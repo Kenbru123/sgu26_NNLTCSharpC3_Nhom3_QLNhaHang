@@ -2,9 +2,12 @@ using Restaurant.Application.DTOs;
 
 namespace Restaurant.Application.Interfaces;
 
-// Hợp đồng quy trình gọi món tại bàn, hàng đợi bếp, cập nhật món và thanh toán tại quầy.
+/// <summary>
+/// Hợp đồng quy trình gọi món tại bàn, hàng đợi bếp, cập nhật món và thanh toán tại quầy.
+/// </summary>
 public interface IGoiMonService
 {
+    /// <summary>Lấy các bàn có thể dùng cho nghiệp vụ gọi món.</summary>
     Task<IReadOnlyList<GoiMonBanDto>> GetTablesAsync(
         CancellationToken cancellationToken);
 

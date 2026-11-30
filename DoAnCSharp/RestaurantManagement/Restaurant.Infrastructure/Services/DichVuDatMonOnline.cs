@@ -52,6 +52,7 @@ public sealed class OnlineOrderService : IOnlineOrderService
         {
             var responseItems = items
                 .Where(item => item.MaDonHang == order.MaDonHang)
+                // Công thức thành tiền từng món online: số lượng × đơn giá.
                 .Select(item => new OnlineOrderItemResponse(
                     item.MaMon, item.TenMon, item.SoLuong, item.DonGia, item.SoLuong * item.DonGia))
                 .ToList();
@@ -65,7 +66,8 @@ public sealed class OnlineOrderService : IOnlineOrderService
                 order.DiaChiGiao,
                 order.PhiGiao,
                 new DateTimeOffset(DateTime.SpecifyKind(order.ThoiGianTao, DateTimeKind.Local)),
-                responseItems.Sum(item => item.ThanhTien) + order.PhiGiao,
+                 // Công thức tổng đơn online: tổng thành tiền món + phí giao hàng.
+                 responseItems.Sum(item => item.ThanhTien) + order.PhiGiao,
                 responseItems);
         }).ToList();
     }
@@ -296,6 +298,7 @@ public sealed class OnlineOrderService : IOnlineOrderService
         foreach (var requestedItem in request.MonAn)
         {
             var food = foodById[requestedItem.MaMon];
+            // Công thức thành tiền dòng đơn online: số lượng khách đặt × đơn giá hiện hành.
             responseItems.Add(new OnlineOrderItemResponse(
                 food.MaMon,
                 food.TenMon,
@@ -314,6 +317,7 @@ public sealed class OnlineOrderService : IOnlineOrderService
         await _context.SaveChangesAsync(cancellationToken);
 
         // Đơn online được thanh toán ngay khi đặt, nên tạo hóa đơn để doanh thu được ghi nhận.
+        // Công thức tiền hàng online: cộng thành tiền của tất cả món trong đơn.
         var subtotal = responseItems.Sum(item => item.ThanhTien);
         var employeeId = await _context.NhanViens
             .Where(employee => employee.TrangThaiLamViec)
@@ -332,6 +336,7 @@ public sealed class OnlineOrderService : IOnlineOrderService
             PhiGiaoChot = order.PhiGiao,
             TyLeVAT = 0m,
             TienVAT = 0m,
+            // Công thức tổng thanh toán online: tiền hàng + phí giao hàng; VAT online hiện bằng 0.
             TongThanhToan = subtotal + order.PhiGiao,
             PhuongThucThanhToan = "Online",
             TrangThaiThanhToan = "DaThanhToan"
@@ -349,7 +354,8 @@ public sealed class OnlineOrderService : IOnlineOrderService
             order.PhiGiao,
             new DateTimeOffset(
                 DateTime.SpecifyKind(order.ThoiGianTao, DateTimeKind.Local)),
-            subtotal + order.PhiGiao,
+             // Công thức tổng tiền trả về cho khách: tiền hàng + phí giao hàng.
+             subtotal + order.PhiGiao,
             responseItems);
         await transaction.CommitAsync(cancellationToken);
 

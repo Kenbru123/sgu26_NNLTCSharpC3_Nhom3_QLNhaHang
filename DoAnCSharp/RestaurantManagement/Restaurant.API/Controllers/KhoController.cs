@@ -7,7 +7,7 @@ using Restaurant.Application.Interfaces;
 
 namespace Restaurant.API.Controllers;
 
-// API quản lý nguyên liệu và luồng lập/xác nhận phiếu nhập xuất kho.
+/// <summary>API quản lý nguyên liệu và lập/xác nhận phiếu nhập xuất kho.</summary>
 [ApiController]
 [Authorize(Roles = RestaurantRoles.ManagerOrEmployee)]
 [Route("api/kho")]
@@ -19,6 +19,8 @@ public sealed class KhoController : ControllerBase
     {
         _inventoryService = inventoryService;
     }
+
+    /// <summary>Lấy tồn kho được tính từ các giao dịch nhập và xuất.</summary>
 
     [HttpGet("nguyen-lieu")]
     public async Task<ActionResult<IReadOnlyList<NguyenLieuDto>>> GetIngredients(

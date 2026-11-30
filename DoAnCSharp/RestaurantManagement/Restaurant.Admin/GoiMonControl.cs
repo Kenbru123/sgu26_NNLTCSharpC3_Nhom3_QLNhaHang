@@ -895,6 +895,8 @@ public sealed class GoiMonControl : UserControl
 
         public decimal VatRate => _numVat.Value;
 
+        // Công thức tổng thanh toán trên hộp thoại: tiền hàng + tiền VAT,
+        // trong đó tiền VAT = tiền hàng × tỷ lệ VAT / 100.
         public decimal TotalDue => decimal.Round(
             _subtotal + _subtotal * VatRate / 100m,
             2,

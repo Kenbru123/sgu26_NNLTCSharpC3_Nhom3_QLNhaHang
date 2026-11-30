@@ -132,7 +132,8 @@ public sealed class GoiMonService : IGoiMonService
                     .FirstOrDefault() ?? "(Bàn đã xóa)",
                 order.ThoiGianTao,
                 order.TrangThaiDon,
-                _context.ChiTietDonHangs
+                 // Công thức tổng tiền phiếu: tổng (số lượng món × đơn giá).
+                 _context.ChiTietDonHangs
                     .Where(detail => detail.MaDonHang == order.MaDonHang)
                     .Sum(detail => (int?)detail.SoLuong) ?? 0,
                 _context.ChiTietDonHangs
@@ -526,6 +527,7 @@ public sealed class GoiMonService : IGoiMonService
                 "Không thể thanh toán phiếu chưa có món.");
         }
 
+        // Công thức tiền hàng tại quầy: tổng (số lượng × đơn giá) của các món trong phiếu.
         var subtotal = await _context.ChiTietDonHangs
             .Where(detail => detail.MaDonHang == id)
             .SumAsync(
@@ -549,6 +551,7 @@ public sealed class GoiMonService : IGoiMonService
                 "Hóa đơn của phiếu đã bị hủy, không thể ghi nhận thanh toán.");
         }
 
+        // Công thức tiền VAT tại quầy: tiền hàng × tỷ lệ VAT / 100, làm tròn 2 chữ số.
         var vatAmount = decimal.Round(
             subtotal * request.TyLeVAT / 100m,
             2,
@@ -571,6 +574,7 @@ public sealed class GoiMonService : IGoiMonService
         invoice.PhiGiaoChot = 0m;
         invoice.TyLeVAT = request.TyLeVAT;
         invoice.TienVAT = vatAmount;
+        // Công thức tổng thanh toán tại quầy: tiền hàng + tiền VAT; không cộng phí giao hàng.
         invoice.TongThanhToan = subtotal + vatAmount;
         invoice.PhuongThucThanhToan = paymentMethod;
         invoice.TrangThaiThanhToan = "DaThanhToan";
@@ -924,6 +928,7 @@ public sealed class GoiMonService : IGoiMonService
             {
                 MaNguyenLieu = group.Key,
                 TenNguyenLieu = group.First().TenNguyenLieu,
+                // Công thức nguyên liệu cần xuất: tổng định lượng nguyên liệu cho một món × số lượng món.
                 SoLuong = group.Sum(item => item.DinhLuong) * detail.SoLuong
             })
             .ToList();

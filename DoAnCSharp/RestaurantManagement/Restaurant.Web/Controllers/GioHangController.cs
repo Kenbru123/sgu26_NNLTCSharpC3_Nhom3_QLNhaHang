@@ -6,7 +6,7 @@ using Restaurant.Web.Services;
 
 namespace Restaurant.Web.Controllers;
 
-// Điều phối giỏ hàng lưu trong API/database, quy trình checkout và lịch sử/tra cứu đơn online.
+/// <summary>Điều phối giỏ hàng, checkout và tra cứu đơn online qua API.</summary>
 public sealed class CartController : Controller
 {
     private readonly ICartApiService _cartApiService;
@@ -69,6 +69,7 @@ public sealed class CartController : Controller
             cancellationToken: cancellationToken);
         var foodById = foods.ToDictionary(food => food.MaMon);
 
+        // ViewModel tự tính thành tiền từng dòng và tổng giỏ từ giá hiện hành của món.
         return View("~/Views/Cart/GioHang.cshtml", new CartViewModel
         {
             Items = cartItems

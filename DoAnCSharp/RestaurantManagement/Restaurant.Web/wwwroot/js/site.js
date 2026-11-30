@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.querySelectorAll("form").forEach((form) => {
+        // Chặn gửi lặp biểu mẫu để tránh tạo trùng đơn hoặc gửi trùng yêu cầu thanh toán.
         form.addEventListener("submit", () => {
             const submit = form.querySelector('button[type="submit"]');
             if (!submit || form.dataset.submitted === "true") {
