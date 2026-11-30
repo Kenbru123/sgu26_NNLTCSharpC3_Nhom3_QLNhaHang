@@ -6,19 +6,19 @@ using Restaurant.Web.Services;
 
 namespace Restaurant.Web.Controllers;
 
-// Điều phối giỏ hàng theo session, quy trình checkout và lịch sử/tra cứu đơn online.
+// Điều phối giỏ hàng lưu trong API/database, quy trình checkout và lịch sử/tra cứu đơn online.
 public sealed class CartController : Controller
 {
-    private readonly ICartService _cartService;
+    private readonly ICartApiService _cartApiService;
     private readonly IMonAnApiService _foodApiService;
     private readonly IOnlineOrderApiService _orderApiService;
 
     public CartController(
-        ICartService cartService,
+        ICartApiService cartApiService,
         IMonAnApiService foodApiService,
         IOnlineOrderApiService orderApiService)
     {
-        _cartService = cartService;
+        _cartApiService = cartApiService;
         _foodApiService = foodApiService;
         _orderApiService = orderApiService;
     }
@@ -61,9 +61,10 @@ public sealed class CartController : Controller
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var cartItems = _cartService.GetItems();
+        var cartItems = await _cartApiService.GetItemsAsync(cancellationToken);
         var foods = await _foodApiService.GetAllAsync(
             cancellationToken: cancellationToken);
         var foodById = foods.ToDictionary(food => food.MaMon);
@@ -81,6 +82,7 @@ public sealed class CartController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize]
     public async Task<IActionResult> Add(
         int foodId,
         int quantity = 1,
@@ -98,14 +100,25 @@ public sealed class CartController : Controller
             return RedirectToAction("Index", "Menu");
         }
 
-        _cartService.Add(foodId, quantity);
-        TempData["CartMessage"] = "Đã thêm món vào giỏ hàng.";
+        try
+        {
+            await _cartApiService.AddAsync(foodId, quantity, cancellationToken);
+            TempData["CartMessage"] = "Đã thêm món vào giỏ hàng.";
+        }
+        catch (HttpRequestException exception)
+        {
+            TempData["CartError"] = exception.Message;
+        }
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Update(int foodId, int quantity)
+    [Authorize]
+    public async Task<IActionResult> Update(
+        int foodId,
+        int quantity,
+        CancellationToken cancellationToken)
     {
         if (quantity is < 1 or > 99)
         {
@@ -113,19 +126,23 @@ public sealed class CartController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        _cartService.SetQuantity(foodId, quantity);
+        await _cartApiService.UpdateAsync(foodId, quantity, cancellationToken);
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Remove(int foodId)
+    [Authorize]
+    public async Task<IActionResult> Remove(
+        int foodId,
+        CancellationToken cancellationToken)
     {
-        _cartService.Remove(foodId);
+        await _cartApiService.RemoveAsync(foodId, cancellationToken);
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<IActionResult> Checkout(CancellationToken cancellationToken)
     {
         if (!await HasAvailableItemsAsync(cancellationToken))
@@ -140,6 +157,7 @@ public sealed class CartController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize]
     public async Task<IActionResult> Checkout(
         CheckoutViewModel model,
         CancellationToken cancellationToken)
@@ -175,7 +193,7 @@ public sealed class CartController : Controller
             GhiChu = string.IsNullOrWhiteSpace(model.GhiChu)
                 ? null
                 : model.GhiChu.Trim(),
-            MonAn = _cartService.GetItems()
+            MonAn = (await _cartApiService.GetItemsAsync(cancellationToken))
                 .Select(item => new OnlineOrderItemRequest(
                     item.MaMon,
                     item.SoLuong))
@@ -187,7 +205,7 @@ public sealed class CartController : Controller
             var order = await _orderApiService.CreateAsync(
                 request,
                 cancellationToken);
-            _cartService.Clear();
+            await _cartApiService.ClearAsync(cancellationToken);
             return View("~/Views/Cart/XacNhanDonHang.cshtml", order);
         }
         catch (HttpRequestException exception)
@@ -200,7 +218,7 @@ public sealed class CartController : Controller
     private async Task<bool> HasAvailableItemsAsync(
         CancellationToken cancellationToken)
     {
-        var cartItems = _cartService.GetItems();
+        var cartItems = await _cartApiService.GetItemsAsync(cancellationToken);
         if (cartItems.Count == 0)
         {
             return false;

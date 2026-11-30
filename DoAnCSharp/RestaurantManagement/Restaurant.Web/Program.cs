@@ -3,27 +3,23 @@ using Restaurant.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Cấu hình MVC, phiên giỏ hàng và các client HTTP gọi sang Restaurant.API.
+// Cấu hình MVC và các client HTTP gọi sang Restaurant.API.
 builder.Services.AddControllersWithViews();
 
 // Cho phép HttpClient đọc cookie/claims của request Web hiện tại.
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<JwtAuthorizationHandler>();
-builder.Services.AddDistributedMemoryCache();
-builder.Services.AddSession(options =>
-{
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-    options.Cookie.SameSite = SameSiteMode.Lax;
-    options.IdleTimeout = TimeSpan.FromHours(2);
-});
-builder.Services.AddScoped<ICartService, CartService>();
 
 // Đọc địa chỉ API từ cấu hình thay vì hard-code trong source code.
 var apiBaseUrl = builder.Configuration["Api:BaseUrl"]
     ?? throw new InvalidOperationException("Thiếu cấu hình Api:BaseUrl.");
 
 builder.Services.AddHttpClient<IMonAnApiService, MonAnApiService>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+})
+    .AddHttpMessageHandler<JwtAuthorizationHandler>();
+builder.Services.AddHttpClient<ICartApiService, CartApiService>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 })
@@ -71,7 +67,6 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-app.UseSession();
 
 // Cookie xác thực Web được dùng để tạo ClaimsPrincipal trước khi kiểm tra quyền.
 app.UseAuthentication();
